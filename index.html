@@ -1,0 +1,3303 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sayonara Tender</title>
+    <link rel="icon" type="image/png" href="./favicon.png">
+
+    <style>
+         
+        @font-face {
+            font-family: 'Kiribari';
+            src: url('./Kiribari-Koma2.ttf') format('truetype');
+        }
+
+        @font-face {
+            font-family: 'KazukiReiwa';
+            src: url('./KazukiReiwa - Regular.ttf') format('truetype');
+        }
+
+        @font-face {
+            font-family: 'JejuMyeongjo';
+            src: url('./JejuMyeongjoOTF.otf') format('opentype');
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+         
+        .screen {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+         
+        .first-screen {
+            background-image: url('./back.png');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+
+            isolation: isolate;
+            opacity: 1;
+            transition: opacity 0.8s ease;
+            z-index: 3;
+        }
+
+         
+        .first-screen::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+
+            background-image: url('./back2.png');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+
+            opacity: 0;
+            transition: opacity 0.6s ease;
+            pointer-events: none;
+        }
+
+         
+        .first-screen:has(.title:hover)::before {
+            opacity: 1;
+        }
+
+         
+        .title {
+            position: absolute;
+            left: 4%;
+            bottom: 13%;
+            width: 65%;
+            z-index: 1;
+
+            font-family: 'Kiribari', sans-serif;
+            font-size: 150px;
+            font-weight: normal;
+            line-height: 1.05;
+            letter-spacing: -5px;
+            color: #ffffff;
+
+            mix-blend-mode: difference;
+            cursor: pointer;
+        }
+
+        .title-line {
+            display: block;
+            white-space: nowrap;
+        }
+
+        .title-line.second {
+            margin-left: 32%;
+            margin-top: -0.02em;
+        }
+
+         
+        .korean {
+            position: absolute;
+            z-index: 1;
+
+            font-family: 'JejuMyeongjo', serif;
+            font-weight: normal;
+            color: #ffffff;
+
+            mix-blend-mode: difference;
+            pointer-events: none;
+        }
+
+         
+        .kr-an {
+            font-size: 45px;
+            left: 11%;
+            top: 73%;
+            transform: rotate(-8deg);
+        }
+
+        .kr-nyeong {
+            font-size: 30px;
+            left: 17%;
+            top: 75%;
+            transform: rotate(20deg);
+        }
+
+        .kr-ten {
+            font-size: 25px;
+            left: 41%;
+            top: 89%;
+            transform: rotate(-16deg);
+        }
+
+        .kr-deo {
+            font-size: 40px;
+            left: 46%;
+            top: 86%;
+            transform: rotate(9deg);
+        }
+
+         
+        .artist {
+            position: absolute;
+            right: 3.5%;
+            bottom: 5%;
+            z-index: 1;
+
+            font-family: 'Kiribari', sans-serif;
+            font-size: 50px;
+            font-weight: normal;
+            letter-spacing: -3px;
+            color: #ffffff;
+            white-space: nowrap;
+
+            mix-blend-mode: difference;
+        }
+
+         
+        .second-screen {
+            background-color: #000000;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            opacity: 1;
+            transition: opacity 1.2s ease;
+            z-index: 2;
+
+            cursor: pointer;
+            overflow: hidden;
+        }
+
+         
+        .video-container {
+            position: relative;
+
+            width: 60%;
+            max-height: 85vh;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+         
+        .video-container video {
+            width: 100%;
+            height: auto;
+            max-height: 85vh;
+
+            object-fit: contain;
+            display: block;
+        }
+
+         
+        .color-overlay {
+            position: absolute;
+            inset: 0;
+
+            width: 100%;
+            height: 100%;
+
+            background-color: transparent;
+
+            pointer-events: none;
+
+             
+            transition: background-color 0.12s linear;
+        }
+
+         
+        .video-comment {
+            position: absolute;
+            inset: 0;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2.5%;
+            pointer-events: none;
+            color: #ffffff;
+            font-family: 'JejuMyeongjo', serif;
+            text-align: center;
+            opacity: 0;
+            overflow: hidden;
+        }
+
+        .video-comment-content {
+            display: block;
+            width: 100%;
+            font-size: 24px;  
+            line-height: 1.12;
+            letter-spacing: -0.035em;
+            white-space: pre-line;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+            text-shadow: none;
+        }
+
+         
+        .video-comment.japanese {
+            font-family: 'KazukiReiwa', sans-serif;
+        }
+
+        .video-comment.show {
+            opacity: 1;
+        }
+
+         
+        .video-instruction {
+            position: absolute;
+            top: 5%;
+            left: 50%;
+            transform: translateX(-50%);
+
+            z-index: 3;
+
+            font-family: 'JejuMyeongjo', serif;
+            font-size: 22px;
+            font-weight: normal;
+            letter-spacing: -1px;
+
+            color: #ffffff;
+            text-align: center;
+            white-space: nowrap;
+
+             
+            display: none;
+            pointer-events: none;
+        }
+
+         
+        .video-instruction.show {
+            display: block;
+        }
+
+         
+        .third-screen {
+            background-color: #ffffff;
+            z-index: 1;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+         
+        .ending-text {
+            display: none;
+
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+
+            font-family: 'Kiribari', sans-serif;
+            font-weight: normal;
+            color: #000000;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+         
+        .ending-main {
+            display: block;
+        }
+
+         
+        .ending-intro {
+            font-size: 55px;
+            letter-spacing: -2px;
+        }
+
+         
+        .ending-title {
+            font-size: 75px;
+            letter-spacing: -3px;
+        }
+
+         
+        .ending-artist {
+            font-size: 55px;
+            letter-spacing: -2px;
+        }
+
+         
+        .ending-subtitle {
+            display: block;
+            margin-top: 18px;
+
+            font-family: 'JejuMyeongjo', serif;
+            font-size: 22px;
+            font-weight: normal;
+            letter-spacing: -1px;
+            line-height: 1.4;
+
+            color: #000000;
+            text-align: center;
+        }
+
+         
+        .ending-text.show {
+            display: block;
+        }
+
+         
+        .first-screen.hidden,
+        .second-screen.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+
+         
+        .third-screen {
+            display: block;
+            overflow: hidden;
+        }
+        .third-screen.collage-ready {
+            overflow-x: hidden;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior: contain;
+        }
+         
+        .third-screen.ending-dark {
+            background-color: #000;
+        }
+        .third-screen.ending-dark .ending-text,
+        .third-screen.ending-dark .ending-subtitle {
+            color: #fff;
+        }
+         
+        .third-screen.collage-ready > .ending-text {
+            display: none !important;
+        }
+         
+        .collage {
+            display: none;
+            position: relative;
+            width: 100%;
+            aspect-ratio: 580 / 1024;  
+            background: #fff;
+            overflow: hidden;
+            container-type: inline-size;
+            isolation: isolate;
+        }
+        .collage-stage {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            aspect-ratio: 580 / 2048;
+            transform: translateY(-32%);
+            transform-origin: top left;
+        }
+         
+        .collage {
+            opacity: 0;
+            transform: translateY(85px);
+            transition: opacity 1.4s ease-out, transform 1.4s cubic-bezier(.22, .61, .36, 1);
+            will-change: opacity, transform;
+        }
+        .collage.visible { display: block; }
+        .collage.revealed {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+         
+        .collage { max-width: 100%; min-height: 0; }
+        .collage .art {
+            position: absolute;
+            display: block;
+            object-fit: fill;
+            max-width: none;
+            user-select: none;
+            pointer-events: none;
+        }
+        .collage .collage-text {
+            position: absolute;
+            margin: 0;
+            line-height: 1;
+            white-space: nowrap;
+            color: #050505;
+            font-family: 'KazukiReiwa', sans-serif;
+        }
+        .collage .collage-note {
+            position: absolute;
+            margin: 0;
+            white-space: nowrap;
+            font-family: 'JejuMyeongjo', serif;
+            font-size: 1.35cqw;
+            line-height: 1.25;
+            color: #171717;
+        }
+         
+        .collage .art { object-fit: contain; }
+        .collage .collage-bg { top: 0; left: 0; width: 100%; height: auto; z-index: 0; }
+
+         
+        .collage .quote-note,
+        .collage .finger-note {
+            right: 2%;
+            white-space: normal;
+            overflow-wrap: anywhere;
+        }
+        .collage .credit,
+        .collage .wipe,
+        .collage .finger-caption,
+        .collage .quote {
+            max-width: 96%;
+        }
+        
+
+        .collage .cutout {
+            position: absolute;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            background: transparent;
+            font-family: 'Kiribari', sans-serif;
+            font-weight: 400;
+            line-height: .95;
+            mix-blend-mode: difference;
+        }
+        .collage .heading-a { left: 4.0%; top: 7.5%; width: 10%; height: 3.7%; font-size: 8.1cqw; transform: rotate(-10deg); }
+        .collage .heading-b { left: 15.9%; top: 7.7%; width: 10.1%; height: 3.9%; font-size: 8.0cqw; transform: rotate(5deg); }
+        .collage .heading-c { left: 27%; top: 7.6%; width: 10.4%; height: 4.2%; font-size: 7.7cqw; transform: rotate(-13deg); }
+        .collage .heading-d { left: 39%; top: 7.5%; width: 9.8%; height: 3.9%; font-size: 8.1cqw; transform: rotate(4deg); }
+        .collage .heading-e { left: 24.8%; top: 10.9%; width: 11.6%; height: 3.1%; font-size: 8.1cqw; transform: rotate(6deg); }
+        .collage .heading-f { left: 35.4%; top: 10.8%; width: 11.8%; height: 3.1%; font-size: 8.0cqw; transform: rotate(-7deg); }
+        .collage .heading-g { left: 47.1%; top: 10.1%; width: 9.8%; height: 3.2%; font-size: 8.3cqw; transform: rotate(-9deg); }
+        .collage .heading-h { left: 55.9%; top: 10.1%; width: 9.8%; height: 3.0%; font-size: 8cqw; transform: rotate(6deg); }
+        .collage .small-hi, .collage .small-ten, .collage .small-der { font-family: 'JejuMyeongjo', serif; mix-blend-mode: difference; }
+        .collage .small-hi { left: 15.1%; top: 10.65%; font-size: 1.5cqw; color: #fff; }
+        .collage .small-ten { left: 37.5%; top: 13.25%; font-size: 1.7cqw; color: #fff; }
+        .collage .small-der { left: 44.4%; top: 13.08%; font-size: 1.7cqw; color: #fff; }
+        .collage .credit { font-family: 'Kiribari', sans-serif; left: 64%; top: 13.52%; color: #fff; font-size: 3cqw; font-weight: 400; letter-spacing: -.07em; transform: rotate(3deg); mix-blend-mode: difference; }
+        .collage .burn { left: -3.5%; top: 39.7%; width: 19%; height: 13.4%; z-index: 1; }
+        .collage .bow { left: 33.1%; top: 33.9%; width: 17%; height: 12.1%; z-index: 2; }
+        .collage .charcoal { font-family: 'Kiribari', sans-serif; left: 5.5%; top: 38.4%; font-size: 7.7cqw; font-weight: 400; transform: rotate(-8deg); z-index: 3; letter-spacing: -.04em; }
+        .collage .charcoal > span { display: inline-block; padding: 0; background: transparent; color: #000; margin-right: .05em; }
+        .collage .charcoal .tail { color: #000; background: transparent; padding-left: 0; }
+        .collage .thanks { left: 17.1%; top: 41.2%; font-size: 3.25cqw; font-weight: 400; z-index: 3; }
+        .collage .inside { left: 66%; top: 41.1%; font-size: 5.4cqw; z-index: 3; }
+        .collage .inside-main { font-family: 'Kiribari', sans-serif; }
+        .collage .inside-particle { font-family: 'KazukiReiwa', serif; font-weight: 400; }
+        .collage .wipe { left: 69.3%; top: 42.5%; font-size: 8.2cqw; z-index: 3; }
+        .collage .wipe-verb { font-family: 'KazukiReiwa', serif; font-weight: 400; }
+        .collage .wipe .blk { font-family: 'Kiribari', sans-serif; font-weight: 400; display: inline-block; padding: 0; color: #000; background: transparent; }
+        .collage .mouth { left: 53.5%; top: 44.35%; width: 21%; height: 8.95%; z-index: 1; }
+        .collage .clean { left: 82.5%; top: 48.95%; width: 14.5%; height: 6.95%; z-index: 1; }
+        .collage .cross { left: 66.8%; top: 49.0%; width: 32%; height: 7.8%; z-index: 4; }
+        .collage .note-thanks { left: 5.3%; top: 37.6%; }
+        .collage .note-wipe { left: 53.5%; top: 43.6%; }
+        .collage .kid { left: 3.7%; top: 62.65%; width: 47.6%; height: 8.0%; z-index: 1; }
+        .collage .brain { left: 6.9%; top: 62.05%; width: 12%; height: 4.0%; z-index: 2; }
+        .collage .censor { position: absolute; top: 64.4%; left: 21.1%; width: 13.4%; height: .7%; background: #000; z-index: 3; }
+        .collage .quote { font-family: 'Kiribari', sans-serif; left: 41.3%; top: 64.95%; font-weight: 400; font-size: 5.1cqw; letter-spacing: -.085em; }
+        .collage .quote-note { left: 64.2%; top: 66.55%; font-size: 1.1cqw; }
+        .collage .finger { left: 80%; top: 72.8%; width: 17.6%; height: 4.9%; }
+        .collage .finger-note { left: 78%; top: 77.45%; font-size: 1.05cqw; }
+        .collage .finger-caption { left: 77%; top: 78.6%; font-size: 3.0cqw; font-weight: 400; }
+
+
+
+         
+        .lyric-extension {
+            display: none;
+            width: 100%;
+            background: #fff;
+            overflow: hidden;
+        }
+        .lyric-extension.visible { display: block; }
+        .lyric-panel {
+            position: relative;
+            width: 100%;
+            min-height: clamp(490px, 65vw, 900px);
+            padding: clamp(32px, 6vw, 110px);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            isolation: isolate;
+        }
+        .lyric-panel::before {
+            content: '';
+            position: absolute;
+            pointer-events: none;
+            z-index: -1;
+            background-image: radial-gradient(#111 1.4px, transparent 1.6px);
+            background-size: 12px 12px;
+            opacity: .6;
+        }
+        .lyric-panel .jp-line {
+            font-family: 'Kiribari', sans-serif;
+            font-weight: 400;
+            line-height: 1.22;
+            letter-spacing: -.045em;
+            font-size: clamp(28px, 5.7vw, 100px);
+            overflow-wrap: anywhere;
+            word-break: normal;
+            color: #080808;
+            max-width: 100%;
+            position: relative;
+            z-index: 1;
+        }
+        .lyric-panel .jp-line em {
+            font-style: normal;
+            font-family: 'KazukiReiwa', sans-serif;
+            font-size: .83em;
+            letter-spacing: -.035em;
+        }
+        .lyric-panel .kr-line {
+            font-family: 'JejuMyeongjo', serif;
+            font-size: clamp(15px, 1.55vw, 25px);
+            line-height: 1.6;
+            max-width: min(78%, 850px);
+            overflow-wrap: anywhere;
+            margin-top: clamp(20px, 3.5vw, 54px);
+            position: relative;
+            z-index: 1;
+        }
+        .lyric-panel .index-mark {
+            position: absolute;
+            font: 400 clamp(13px, 1.3vw, 22px) 'KazukiReiwa', serif;
+            letter-spacing: .1em;
+            z-index: 1;
+        }
+         
+        .lyric-panel.panel-one .index-mark { top: 9%; right: 7%; }
+        .lyric-panel.panel-one::before { width: 32%; height: 82%; right: -4%; top: 5%; transform: rotate(-11deg); }
+        .lyric-panel.panel-one .jp-line { max-width: 84%; transform: rotate(-2deg); }
+        .lyric-panel.panel-one .kr-line { margin-left: 12%; }
+         
+        .lyric-panel.panel-two { background: #0b0b0b; color: #fff; }
+        .lyric-panel.panel-two .jp-line, .lyric-panel.panel-two .kr-line { color: #fff; }
+        .lyric-panel.panel-two .index-mark { top: 10%; left: 7%; }
+        .lyric-panel.panel-two::before { width: 44%; height: 44%; right: -10%; bottom: -8%; filter: invert(1); opacity: .45; transform: rotate(8deg); }
+        .lyric-panel.panel-two .jp-line { max-width: 88%; margin-left: 7%; font-size: clamp(27px, 5.2vw, 94px); }
+        .lyric-panel.panel-two .kr-line { margin-left: auto; margin-right: 4%; text-align: right; }
+         
+        .lyric-panel.panel-three .index-mark { top: 10%; left: 7%; }
+        .lyric-panel.panel-three::before { width: 45%; height: 78%; left: -14%; top: 12%; transform: rotate(18deg); opacity: .35; }
+        .lyric-panel.panel-three .jp-line { max-width: 84%; margin-left: auto; font-size: clamp(26px, 5.0vw, 90px); }
+        .lyric-panel.panel-three .kr-line { margin-left: 9%; }
+         
+        .lyric-panel.panel-four { border-top: clamp(12px, 2.8vw, 40px) solid #080808; }
+        .lyric-panel.panel-four .index-mark { top: 12%; right: 7%; }
+        .lyric-panel.panel-four::before { width: 92%; height: 30%; left: 4%; bottom: 4%; transform: skewY(-7deg); opacity: .3; }
+        .lyric-panel.panel-four .jp-line { max-width: 94%; font-size: clamp(32px, 6.2vw, 110px); }
+        .lyric-panel.panel-four .kr-line { margin-left: auto; text-align: right; }
+        @media (max-width: 768px) {
+            .lyric-panel { padding: 9vw 6vw; min-height: 72vh; }
+            .lyric-panel .jp-line, .lyric-panel.panel-two .jp-line,
+            .lyric-panel.panel-three .jp-line, .lyric-panel.panel-four .jp-line {
+                max-width: 100%; font-size: clamp(27px, 7.5vw, 58px);
+            }
+            .lyric-panel .kr-line { max-width: 92%; font-size: clamp(14px, 3.25vw, 20px); }
+            .lyric-panel.panel-one .kr-line,
+            .lyric-panel.panel-three .kr-line { margin-left: 0; }
+            .lyric-panel.panel-two .jp-line { margin-left: 0; }
+        }
+
+         
+        @media (max-width: 768px) {
+            .title {
+                left: 5%;
+                bottom: 25%;
+                width: 90%;
+                font-size: 11vw;
+            }
+
+            .title-line.second {
+                margin-left: 20%;
+            }
+
+            .korean {
+                font-size: 3.5vw;
+            }
+
+            .kr-an {
+                left: 15%;
+                top: 56%;
+                font-size: 5vw;
+            }
+
+            .kr-nyeong {
+                left: 25%;
+                top: 62%;
+            }
+
+            .kr-ten {
+                left: 48%;
+                top: 76%;
+            }
+
+            .kr-deo {
+                left: 58%;
+                top: 73%;
+            }
+
+            .artist {
+                right: 5%;
+                bottom: 5%;
+                font-size: 4vw;
+            }
+
+            .video-container {
+                width: 90%;
+                max-height: 80vh;
+            }
+
+            .video-container video {
+                max-height: 80vh;
+            }
+
+            .video-instruction {
+                top: 7%;
+                font-size: 3.5vw;
+            }
+
+            .video-comment {
+                padding: 3%;
+            }
+
+            .ending-intro {
+                font-size: 7vw;
+            }
+
+            .ending-title {
+                font-size: 8vw;
+            }
+
+            .ending-artist {
+                font-size: 6vw;
+            }
+
+            .ending-subtitle {
+                font-size: 3.5vw;
+                margin-top: 8px;
+            }
+        }
+         
+        .collage .collage-text,
+        .collage .collage-note,
+        .collage .cutout,
+        .lyric-panel .jp-line,
+        .lyric-panel .kr-line {
+            z-index: 100;
+        }
+
+         
+        .collage .art,
+        .collage .censor {
+            z-index: 10;
+        }
+        .collage .collage-bg { z-index: 0; }
+        .collage .burn, .collage .mouth, .collage .clean,
+        .collage .kid { z-index: 11; }
+        .collage .bow, .collage .brain { z-index: 12; }
+        .collage .censor { z-index: 13; }
+        .collage .cross { z-index: 14; }
+
+         
+        .door-lyric-panel {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            height: 100svh;
+            background: #fff;
+            display: grid;
+            place-items: center;
+            isolation: isolate;
+        }
+        .door-lyric-panel .index-mark {
+            position: absolute;
+            top: 4%;
+            right: 5%;
+            color: #111;
+            font: 60px 'KazukiReiwa', serif;
+        }
+        .door-stage {
+            --door-ratio: 1.7777778;
+            position: relative;
+            width: min(88vw, 980px, calc(68vh * var(--door-ratio)));
+            width: min(88vw, 980px, calc(68svh * var(--door-ratio)));
+            aspect-ratio: var(--door-ratio);
+            container-type: inline-size;
+            overflow: visible;
+        }
+        .door-interlude { position: absolute; inset: 0; z-index: 1; }
+        .door-interlude video {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+        .door-overlay-line {
+            position: absolute;
+            left: 50%;
+            width: max-content;
+            max-width: 98vw;
+            transform: translate(-50%, -50%);
+            margin: 0;
+            z-index: 120;
+            pointer-events: none;
+            text-align: center;
+            color: #000;
+        }
+        .door-overlay-line.jp-top,
+        .door-overlay-line.jp-bottom {
+            white-space: nowrap;
+            line-height: 1.45;
+            padding: .12em .08em;
+
+
+
+            color: #000;
+        }
+        .door-overlay-line.jp-top {
+            top: 0;
+            font-family: 'Kiribari', sans-serif;
+            font-size: min(6.4vw, 11vh, 106px);
+            letter-spacing: -.05em;
+
+
+
+
+        }
+        .door-overlay-line.jp-bottom {
+            top: 100%;
+            font-family: 'KazukiReiwa', sans-serif;
+            font-size: min(5.5vw, 9.5vh, 90px);
+            letter-spacing: -.04em;
+
+
+
+
+        }
+        .door-overlay-line.jp-bottom em { font-style: normal; }
+        .door-overlay-line.kr-middle {
+            top: 50%;
+            width: 92%;
+            font-family: 'JejuMyeongjo', serif;
+            font-size: clamp(11px, 1.2vw, 18px);
+            line-height: 1.55;
+            letter-spacing: -.02em;
+            color: #fff;
+            text-shadow: 0 1px 3px rgba(0,0,0,.4);
+            white-space: normal;
+            word-break: keep-all;
+        }
+        .door-overlay-line.kr-middle span { visibility: hidden; }
+        .door-overlay-line.kr-middle span.typed { visibility: visible; }
+        @media (max-width: 768px) {
+            .door-stage { width: min(92vw, 620px, calc(68svh * var(--door-ratio))); }
+            .door-overlay-line.jp-top { font-size: min(8.8vw, 10vh, 66px); }
+            .door-overlay-line.jp-bottom { font-size: min(7.5vw, 8.8vh, 56px); }
+            .door-overlay-line.kr-middle { font-size: clamp(11px, 2.6vw, 16px); }
+        }
+
+
+         
+        .fourth-screen {
+            z-index: 2;
+            background: #fff;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            overflow: hidden;
+            transition: opacity 1.2s ease-in-out;
+        }
+        .fourth-screen.active {
+            visibility: visible;
+            opacity: 1;
+            pointer-events: auto;
+            overflow-y: auto;
+            overflow-x: hidden;
+            overscroll-behavior: contain;
+        }
+        .third-screen.collage-complete { overflow: hidden; pointer-events: none; }
+        @media (prefers-reduced-motion: reduce) {
+            .fourth-screen { transition-duration: .01s; }
+        }
+         
+        .third-screen.collage-auto { overflow: hidden; }
+        .collage .lyric-glyph { display: inline-block; opacity: 0; transform: translateY(.16em); }
+        .collage .lyric-typing .lyric-glyph {
+            animation: lyric-key .22s ease-out both;
+            animation-delay: calc(var(--glyph-index) * var(--glyph-step, 75ms));
+        }
+        @keyframes lyric-key {
+            from { opacity: 0; transform: translateY(.16em); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .collage .lyric-glyph { opacity: 1; transform: none; }
+            .collage .lyric-typing .lyric-glyph { animation: none; }
+        }
+        .collage .charcoal, .collage .thanks { --glyph-step: 240ms; }
+        .fourth-screen.active { overflow: hidden; scroll-behavior: auto; }
+        .fourth-screen .lyric-panel { min-height: 100%; min-height: 100svh; }
+        .fifth-screen { z-index: 3; background: #fff; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 1.2s ease-in-out; }
+        .fifth-screen.active { visibility: visible; opacity: 1; pointer-events: auto; overflow-y: auto; overflow-x: hidden; }
+
+         
+        .lyric-panel.panel-two .jp-line { width: 100%; min-width: 0; }
+        .run-nowrap {
+            display: inline-block;
+            white-space: nowrap;
+            overflow-wrap: normal;
+            word-break: keep-all;
+        }
+         
+        .lyric-panel.panel-three .jp-line .meet-kiribari {
+            font-family: 'Kiribari', 'KazukiReiwa', sans-serif;
+            font-weight: 400;
+        }
+         
+        .lyric-panel.panel-three .jp-line { text-align: right; }
+        .lyric-panel.panel-three .meet-lead {
+            display: inline-flex;
+            align-items: flex-end;
+            justify-content: flex-end;
+            position: relative;
+            white-space: nowrap;
+            max-width: 100%;
+        }
+        .lyric-panel.panel-three .meet-title {
+            font-family: 'Kiribari', 'KazukiReiwa', sans-serif;
+            font-size: 1.75em;
+            letter-spacing: -.09em;
+            line-height: 1.2;
+            white-space: nowrap;
+        }
+        .lyric-panel.panel-three .meet-dots {
+            display: inline-block;
+            min-width: 0;
+            margin-left: .08em;
+            letter-spacing: .02em;
+            white-space: nowrap;
+            line-height: 1.2;
+            font-family: 'KazukiReiwa', sans-serif;
+        }
+         
+        .lyric-panel.panel-three .meet-lead.cursor-visible::after {
+            content: '';
+            position: absolute;
+            left: calc(100% + .06em);
+            top: 50%;
+            transform: translateY(-50%);
+            width: .065em;
+            height: .78em;
+            background: #000;
+            pointer-events: none;
+        }
+        .fourth-screen .panel-typing-glyph { visibility: hidden; }
+        .fourth-screen .panel-typing-glyph.typed { visibility: visible; }
+         
+        .lyric-nav { position: fixed; right: max(18px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom)); z-index: 1000; display: flex; gap: 8px; }
+        .lyric-nav[hidden] { display: none; }
+        .lyric-nav button { width: 44px; height: 44px; border: 1px solid #777; border-radius: 50%; background: #fff; color: #111; font: 22px sans-serif; cursor: pointer; box-shadow: 0 1px 5px #0002; }
+        .lyric-nav button:disabled { opacity: .35; cursor: default; }
+        .lyric-nav button:focus-visible { outline: 2px solid #888; outline-offset: 3px; }
+         
+        .lyric-panel.panel-two .spin-art {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: min(32vw, 300px);
+            max-height: 40vh;
+            object-fit: contain;
+            opacity: .8;
+            z-index: 0;
+            pointer-events: none;
+        }
+         
+        .lyric-panel.panel-two .spin-background {
+            position: absolute; inset: 0; width: 100%; height: 100%;
+            object-fit: cover; opacity: .16; z-index: -1; pointer-events: none; filter: url(#spinMosaic); image-rendering: pixelated;
+        }
+         
+        .lyric-panel.panel-four { background: #000; color: #fff; border-top-color: #000; }
+        .lyric-panel.panel-four .jp-line,
+        .lyric-panel.panel-four .kr-line { color: #fff; }
+        .lyric-panel.panel-four::before { filter: invert(1); }
+         
+        .lyric-nav { display: grid; grid-template-columns: repeat(2, 44px); }
+        #pauseLyric { grid-column: 2; grid-row: 1; font-size: 19px; }
+        #prevLyric { grid-column: 1; grid-row: 2; }
+        #nextLyric { grid-column: 2; grid-row: 2; }
+        #introSkip { position: fixed; right: max(18px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom)); z-index: 1000; border: 1px solid #777; border-radius: 24px; background: #fff; color: #111; height: 44px; padding: 0 20px; font: 18px 'KazukiReiwa', sans-serif; cursor: pointer; }
+        #introSkip[hidden] { display: none; }
+        .play-prompt { position: absolute; top: 5%; left: 50%; transform: translateX(-50%); z-index: 2; color: white; mix-blend-mode: difference; font: clamp(18px, 2.2vw, 34px) 'KazukiReiwa', sans-serif; white-space: nowrap; cursor: pointer; }
+        body.playback-paused .lyric-glyph { animation-play-state: paused !important; }
+         
+        .color-cut-lyrics { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 5vw; gap: clamp(12px, 2vw, 28px); pointer-events: none; }
+        .color-cut-lyrics[hidden] { display: none; }
+        @font-face {
+            font-family: 'Koyomiyuru';
+            src: url('./koyomiyuru.ttf') format('truetype');
+            font-weight: 400;
+            font-style: normal;
+        }
+        .color-cut-jp { font: 400 clamp(12px, 2.4vw, 40px)/1.35 'KazukiReiwa', sans-serif; letter-spacing: -.045em; white-space: nowrap; }
+        .color-cut-kr { display: none; font: 400 clamp(12px, 1.25vw, 18px)/1.5 'JejuMyeongjo', serif; word-break: keep-all; }
+
+         
+        .water-lyrics { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 9vh 7vw; gap: clamp(24px, 5vh, 52px); background: #fff; color: #111; text-align: center; overflow: hidden; }
+        .water-lyrics[hidden] { display: none; }
+        .water-jp { font: 400 clamp(25px, 4.9vw, 78px)/1.6 'KazukiReiwa', sans-serif; letter-spacing: -.055em; max-width: 100%; }
+        .water-jp .water-heavy { font-family: 'Kiribari', 'KazukiReiwa', sans-serif; }
+        .water-jp.water-second { font-size: clamp(36px, 7vw, 108px); }
+        .water-kr { font: 400 clamp(14px, 1.55vw, 23px)/1.8 'JejuMyeongjo', serif; }
+        .water-letter { display: inline-block; position: relative; vertical-align: baseline; }
+        .water-ink { display: inline-block; opacity: 0; }
+        .water-letter::after { content: ''; position: absolute; left: 50%; top: 88%; width: 1.2em; height: .26em; border: 1px solid currentColor; border-radius: 50%; opacity: 0; pointer-events: none; }
+        .water-lyrics.playing .water-ink { animation: water-drop .86s both; animation-delay: var(--drop-delay); }
+        .water-lyrics.playing .water-letter::after { animation: water-ripple .65s both; animation-delay: calc(var(--drop-delay) + 280ms); }
+        @keyframes water-drop {
+            0% { opacity: 0; transform: translateY(-.65em); animation-timing-function: cubic-bezier(.55,.05,.85,.45); }
+            9% { opacity: 1; }
+            18% { opacity: 1; transform: translateY(-.13em); animation-timing-function: cubic-bezier(.12,.65,.25,1); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes water-ripple {
+            0% { opacity: .36; transform: translate(-50%,-50%) scale(.22); }
+            100% { opacity: 0; transform: translate(-50%,-50%) scale(2.1,1.65); }
+        }
+        body.playback-paused .water-ink, body.playback-paused .water-letter::after { animation-play-state: paused !important; }
+        @media (prefers-reduced-motion: reduce) {
+            .water-lyrics.playing .water-ink { animation: none; opacity: 1; }
+            .water-lyrics.playing .water-letter::after { animation: none; }
+        }
+
+         
+        .water-lyrics { position: relative; display: block; height: 100svh; padding: 0; }
+        .water-text-stage > .water-jp:first-child { position: absolute; inset: 0; max-width: none; font-size: min(5.8vw, 11vh); line-height: 1.2; text-align: left; }
+        .water-cluster { position: absolute; display: block; white-space: nowrap; transform-origin: left center; }
+        .water-cluster-a { left: 7.2%; top: 33.2%; transform: rotate(-12deg); }
+        .water-cluster-b { left: 20.0%; top: 42.0%; transform: rotate(-5deg); }
+        .water-cluster-c { left: 56.4%; top: 50.2%; font-size: .66em; transform: rotate(4deg); }
+        .water-text-stage > .water-second { position: absolute; left: 52%; top: 71.8%; transform: translate(-50%, -50%); font-size: min(8.3vw, 16vh, 120px); line-height: 1.2; white-space: nowrap; }
+        .water-text-stage > .water-kr { position: absolute; inset: 0; width: 100%; transform: none; }
+        .water-kr .water-chunk { position: absolute; display: block; white-space: nowrap; margin: 0; font-size: clamp(11px, 1.18vw, 18px); line-height: 1.12; letter-spacing: -.02em; }
+        .water-kr .water-chunk.kr-a1 { left: 40.5%; top: 22.2%; }
+        .water-kr .water-chunk.kr-a2 { left: 41.8%; top: 25.8%; }
+        .water-kr .water-chunk.kr-a3 { left: 43.0%; top: 29.5%; }
+        .water-kr .water-chunk.kr-a4 { left: 44.4%; top: 33.4%; }
+        .water-kr .water-chunk.kr-b1 { left: 65.5%; top: 41.8%; }
+        .water-kr .water-chunk.kr-b2 { left: 69%; top: 46.0%; }
+        .water-kr .water-chunk.kr-c { left: 50.5%; top: 58.8%; transform: translateX(-50%); }
+        .water-kr .water-chunk::after {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 88%;
+            width: min(14em, 70%);
+            height: .38em;
+            border: 1px solid currentColor;
+            border-radius: 50%;
+            opacity: 0;
+            transform: translateX(-50%);
+            pointer-events: none;
+            display: none;
+        }
+        .water-lyrics.playing .water-kr .water-ink { animation: water-drop 1.1s both; animation-delay: var(--drop-delay); }
+        @media (prefers-reduced-motion: reduce) {
+            .water-lyrics.playing .water-kr .water-ink { animation: none; opacity: 1; }
+        }
+         
+        .water-lyrics.playing .water-ink,
+        .water-lyrics.playing .water-kr .water-ink {
+            animation: water-drop 1.1s both;
+            animation-delay: var(--drop-delay);
+        }
+        .water-lyrics .water-chunk::after,
+        .water-lyrics .water-letter::after { display: none; animation: none !important; }
+        @media (prefers-reduced-motion: reduce) {
+            .water-lyrics.playing .water-ink,
+            .water-lyrics.playing .water-kr .water-ink { animation: none; opacity: 1; }
+        }
+         
+        .water-cluster-c .water-type-glyph { display: inline-block; opacity: 0; }
+        .water-lyrics.playing .water-cluster-c .water-type-glyph {
+            animation: water-type-reveal 1ms steps(1, end) both;
+            animation-delay: var(--drop-delay);
+        }
+        @keyframes water-type-reveal { from { opacity: 0; } to { opacity: 1; } }
+        body.playback-paused .water-type-glyph { animation-play-state: paused !important; }
+        @media (prefers-reduced-motion: reduce) {
+            .water-lyrics.playing .water-cluster-c .water-type-glyph { animation: none; opacity: 1; }
+        }
+
+         
+        .collage-ink-layer { position: fixed; inset: 0; z-index: 900; pointer-events: none; overflow: hidden; }
+        .collage-ink { position: absolute; left: 0; top: 0; color: #111; font: 400 var(--ink-size) 'Kiribari', sans-serif; line-height: 1; animation: collage-ink-drift .85s ease-out both; text-shadow: 0 0 1px #fff, 0 0 3px #fff; }
+        @keyframes collage-ink-drift {
+            from { opacity: .85; transform: translate(var(--x), var(--y)) rotate(0deg) scale(1); }
+            to { opacity: 0; transform: translate(calc(var(--x) + var(--dx)), calc(var(--y) + var(--dy))) rotate(var(--turn)) scale(.15); }
+        }
+         
+        .door-overlay-line.jp-top, .door-overlay-line.jp-bottom { pointer-events: auto; cursor: pointer; }
+        .door-spin-glyph { display: inline-block; color: inherit; transform-origin: center; }
+        .door-glyph-hit { display: inline-block; cursor: pointer; }
+        .door-glyph-hit .door-spin-glyph { pointer-events: none; }
+        .door-glyph-hit.door-spinning .door-spin-glyph { animation: door-glyph-spin .65s cubic-bezier(.3,.05,.25,1) both; }
+        .collage .art:not(.collage-bg) { pointer-events: auto; cursor: pointer; transform-origin: center; }
+        .collage .art.art-pop { animation: collage-art-pop .65s cubic-bezier(.2,.75,.25,1) both; }
+        @keyframes collage-art-pop { 0%, 100% { transform: scale(1); } 24% { transform: scale(1.45); } }
+        @media (prefers-reduced-motion: reduce) { .collage .art.art-pop { animation: none; } }
+        @keyframes door-glyph-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        @media (prefers-reduced-motion: reduce) { .collage-ink-layer { display: none; } .door-glyph-hit.door-spinning .door-spin-glyph { animation: none; } }
+
+         
+        .fifth-screen.active { overflow: hidden; }
+        .embrace-lyrics { position: absolute; inset: 0; overflow: hidden; background: #fff; color: #111; }
+        .embrace-lyrics[hidden] { display: none; }
+        .embrace-lyrics p { position: absolute; margin: 0; }
+        .embrace-jp { font: 400 clamp(24px, 5.7vw, 96px)/1.24 'KazukiReiwa', serif; letter-spacing: -.055em; white-space: nowrap; }
+        .embrace-heavy { font-family: 'Kiribari', sans-serif; }
+        .embrace-a { left: 7%; top: 24%; transform: rotate(-7deg); }
+        .embrace-b { right: 9%; top: 37%; font-size: clamp(23px, 4.7vw, 76px); transform: rotate(3deg); }
+        .embrace-c { left: 12%; top: 52%; font-size: clamp(34px, 8.2vw, 130px); transform: rotate(-5deg); }
+        .embrace-d { right: 7%; top: 68%; font-size: clamp(24px, 5.8vw, 92px); transform: rotate(4deg); }
+        .embrace-kr { font: 400 clamp(12px, 1.5vw, 23px)/1.5 'JejuMyeongjo', serif; }
+        .embrace-kr-a { left: 12%; top: 15%; }
+        .embrace-kr-b { right: 10%; bottom: 9%; }
+        .fifth-screen.sliding .water-lyrics { animation: lyric-slide-out .85s cubic-bezier(.65,0,.25,1) both; }
+        .fifth-screen.sliding .embrace-lyrics { animation: lyric-slide-in .85s cubic-bezier(.65,0,.25,1) both; }
+        @keyframes lyric-slide-out { from { transform: translateX(0); } to { transform: translateX(-100%); } }
+        @keyframes lyric-slide-in { from { transform: translateX(100%); } to { transform: translateX(0); } }
+        @media (prefers-reduced-motion: reduce) { .fifth-screen.sliding .water-lyrics, .fifth-screen.sliding .embrace-lyrics { animation-duration: .01s; } }
+         
+        .embrace-jp { width: max-content; max-width: none; }
+        .embrace-a { left: 8%; top: 34%; font-size: clamp(12px, 5.1vw, 95px); transform: translateY(-50%) rotate(-5deg); transform-origin: left center; }
+        .embrace-c { left: auto; right: 8%; top: 66%; font-size: clamp(14px, 6vw, 112px); transform: translateY(-50%) rotate(3deg); transform-origin: right center; }
+        .embrace-kr-a { top: 16%; }
+        .embrace-kr-b { bottom: 13%; }
+         
+        .fourth-screen .panel-four { border: 0; }
+        .lyric-panel.panel-four::before { display: none; }
+        .bus-wall { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; opacity: .40; }
+        .panel-four .jp-line, .panel-four .kr-line { text-shadow: none; }
+        .bus-source { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+         
+        .water-lyrics { isolation:isolate; background:#242424; color:#fff; }
+        .water-lyrics .water-jp, .water-lyrics .water-kr { color:inherit; }
+        .water-camera { position:absolute; inset:0; width:100%; height:100%; object-fit:fill; image-rendering:pixelated; z-index:-1; pointer-events:none; opacity:1; filter:brightness(.30) contrast(.82); }
+        .water-camera[hidden] { display:none; }
+         
+        .lyric-panel.panel-three .jp-line { max-width: 100%; width: 100%; font-size: clamp(30px, 6.4vw, 116px); }
+        .lyric-panel.panel-three .meet-lead { max-width: 100%; }
+        @media (max-width: 768px) {
+            .lyric-panel.panel-three .jp-line { font-size: clamp(23px, 8.4vw, 65px); }
+        }
+        .water-lyrics.playing { cursor: pointer; }
+
+         
+        .lyric-panel.panel-three {
+            position: relative;
+            display: block;
+            background: #f7f7f5;
+            overflow: hidden;
+        }
+        .lyric-panel.panel-three::before {
+            width: 34%; height: 88%; left: -6%; top: 6%; opacity: .42;
+            transform: rotate(-11deg);
+        }
+        .lyric-panel.panel-three .jp-line {
+            position: absolute;
+            right: 3.6%; top: 50%; transform: translateY(-50%);
+            width: 69%; max-width: none;
+            margin: 0;
+            text-align: right;
+            font-size: clamp(78px, 14.8vh, 235px);
+            line-height: .94;
+            letter-spacing: -.075em;
+        }
+        .lyric-panel.panel-three .meet-lead,
+        .lyric-panel.panel-three .meet-lead .meet-title,
+        .lyric-panel.panel-three .jp-line em {
+            white-space: nowrap;
+        }
+        .lyric-panel.panel-three .meet-title { font-size: 1.03em; }
+        .lyric-panel.panel-three .meet-dots { letter-spacing: .01em; }
+        .lyric-panel.panel-three .jp-line em {
+            display: inline-block;
+            margin-top: .07em;
+            line-height: .95;
+        }
+        .lyric-panel.panel-three .kr-line {
+            position: absolute;
+            left: 6.2%; top: 52%; transform: translateY(-50%);
+            width: 24%; max-width: none;
+            margin: 0;
+            text-align: left;
+            font-size: clamp(18px, 1.7vw, 29px);
+            line-height: 1.55;
+            z-index: 2;
+            white-space: normal;
+        }
+        @media (max-width: 1024px) {
+            .lyric-panel.panel-three .jp-line { width: 68%; font-size: clamp(62px, 12vw, 150px); }
+            .lyric-panel.panel-three .kr-line { width: 28%; font-size: clamp(14px, 2vw, 22px); }
+        }
+        @media (max-width: 768px) {
+            .lyric-panel.panel-three .jp-line {
+                left: 5%; right: 5%; top: 32%; transform: none;
+                width: auto; text-align: center;
+                font-size: clamp(50px, 12vw, 98px); line-height: .98;
+            }
+            .lyric-panel.panel-three .kr-line {
+                left: 7%; right: 7%; top: auto; bottom: 10%; transform: none;
+                width: auto; font-size: clamp(13px, 3.2vw, 18px);
+            }
+        }
+
+        .lyric-panel.panel-four {
+            position: relative;
+            display: block;
+            background: #000;
+            overflow: hidden;
+        }
+        .lyric-panel.panel-four .jp-line {
+            position: absolute;
+            left: 50%; top: 50%; transform: translate(-50%, -53%);
+            width: 97%; max-width: none;
+            margin: 0;
+            text-align: center;
+            font-size: clamp(84px, 16.5vh, 255px);
+            line-height: .86;
+            letter-spacing: -.08em;
+            color: #fff;
+            z-index: 3;
+        }
+        .lyric-panel.panel-four .jp-line em { font-style: normal; }
+        .lyric-panel.panel-four .kr-line {
+            position: absolute;
+            left: 50%; top: 52%; transform: translate(-50%, -50%);
+            width: auto; max-width: 90%;
+            margin: 0;
+            text-align: center;
+            font-size: clamp(14px, 1.4vw, 22px);
+            line-height: 1.35;
+            color: #fff;
+            z-index: 4;
+        }
+        @media (max-width: 768px) {
+            .lyric-panel.panel-four .jp-line { width: 94%; font-size: clamp(58px, 13vw, 126px); }
+            .lyric-panel.panel-four .kr-line { font-size: clamp(12px, 2.8vw, 16px); }
+        }
+
+        .water-lyrics .water-jp,
+        .water-lyrics .water-jp *,
+        .water-lyrics .water-kr,
+        .water-lyrics .water-kr * {
+            color: inherit !important;
+        }
+
+        .collage-ink { animation-duration: 1.1s; }
+
+
+         
+        .lyric-panel.panel-three .jp-line { top: 13%; bottom: 13%; transform: none; display:flex; flex-direction:column; align-items:flex-end; justify-content:space-between; }
+        .lyric-panel.panel-three .meet-lead { flex:none; max-width:none; transform-origin:right center; }
+        .lyric-panel.panel-three .meet-title { font-size:1.65em; }
+        .lyric-panel.panel-three .jp-line em { display:flex; flex-direction:column; align-items:flex-end; gap:.23em; margin:0; line-height:1.12; }
+        .lyric-panel.panel-three .meet-row { display:block; width:max-content; white-space:nowrap; transform-origin:right center; }
+        .lyric-panel.panel-three .kr-line { font-size:clamp(11px,1.02vw,17px); }
+        .lyric-panel.panel-four .jp-line { inset:0; width:100%; height:100%; transform:none; font-size:min(22vh,13.1vw); display:block; }
+        .lyric-panel.panel-four .twilight-row { position:absolute; left:50%; width:max-content; white-space:nowrap; line-height:1.1; transform:translate(-50%,-50%); }
+        .lyric-panel.panel-four .twilight-row:first-child { top:27%; }
+        .lyric-panel.panel-four em.twilight-row { top:73%; }
+        .lyric-panel.panel-four .kr-line { top:50%; font-size:clamp(12px,1.05vw,17px); pointer-events:none; }
+        .water-lyrics { background:#242424; color:#fff; }
+        .water-lyrics.playing { cursor:default; }
+        .water-camera-hover { position:absolute; inset:0; width:100%; height:100%; image-rendering:pixelated; z-index:-1; pointer-events:none; }
+        .water-camera-hover[hidden] { display:none; }
+        @media(max-width:768px) {
+            .lyric-panel.panel-three .jp-line { top:10%; bottom:38%; }
+            .lyric-panel.panel-three .kr-line { font-size:clamp(10px,2.4vw,14px); }
+            .lyric-panel.panel-four .jp-line { font-size:min(22vh,13.1vw); }
+        }
+
+
+         
+        .lyric-panel.panel-three .jp-line {
+            top: 9%;
+            bottom: 9%;
+            right: 3.4%;
+            width: 80%;
+            font-size: clamp(92px, 15.5vh, 245px);
+        }
+        .lyric-panel.panel-three .meet-lead {
+            align-self: flex-end;
+            transform: translateY(-1.5%);
+        }
+        .lyric-panel.panel-three .meet-title {
+            font-size: 1.92em;
+            line-height: .88;
+        }
+        .lyric-panel.panel-three .jp-line em {
+            gap: .34em;
+            line-height: 1.08;
+        }
+        .lyric-panel.panel-three .kr-line {
+            left: 5.9%;
+            top: 56%;
+            width: 19%;
+            font-size: clamp(9px, .82vw, 14px);
+            line-height: 1.42;
+            opacity: .95;
+        }
+        .lyric-panel.panel-four .jp-line {
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            font-size: min(25vh, 15.2vw);
+        }
+        .lyric-panel.panel-four .twilight-row {
+            line-height: 1.18;
+        }
+        .lyric-panel.panel-four .twilight-row:first-child {
+            top: 23%;
+        }
+        .lyric-panel.panel-four em.twilight-row {
+            top: 79%;
+        }
+        .lyric-panel.panel-four .kr-line {
+            top: 51%;
+            font-size: clamp(10px, .95vw, 15px);
+            white-space: nowrap;
+            z-index: 4;
+        }
+        .color-cut-stage {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            background: #000;
+        }
+        .color-cut-stage[hidden] { display: none; }
+        .color-cut-lyrics {
+            z-index: 2;
+        }
+        .color-cut-jp {
+            color: #fff;
+            text-shadow: 0 1px 12px rgba(0,0,0,.35);
+        }
+        .water-camera-hover {
+            image-rendering: pixelated;
+            opacity: .88;
+        }
+        @media (max-width: 768px) {
+            .lyric-panel.panel-three .jp-line {
+                top: 8%;
+                bottom: 34%;
+                left: 3.5%;
+                right: 3.5%;
+                width: auto;
+                font-size: clamp(52px, 13vw, 108px);
+            }
+            .lyric-panel.panel-three .meet-title { font-size: 1.72em; }
+            .lyric-panel.panel-three .kr-line {
+                width: 24%;
+                font-size: clamp(8px, 2.1vw, 12px);
+                top: 57%;
+            }
+            .lyric-panel.panel-four .jp-line { font-size: min(20vh, 13.8vw); }
+            .lyric-panel.panel-four .twilight-row:first-child { top: 25%; }
+            .lyric-panel.panel-four em.twilight-row { top: 76%; }
+            .lyric-panel.panel-four .kr-line { font-size: clamp(10px, 2.4vw, 14px); }
+        }
+
+
+         
+        .lyric-panel.panel-three .kr-line {
+            width: 23%;
+            text-align: left;
+            line-height: 1.78;
+        }
+        .lyric-panel.panel-three .meet-kr-chip {
+            display: inline-block;
+            background: #000;
+            color: #fff;
+            padding: .18em .38em .22em;
+            margin: .08em 0;
+            line-height: 1.25;
+            box-decoration-break: clone;
+            -webkit-box-decoration-break: clone;
+        }
+        @media (max-width: 768px) {
+            .lyric-panel.panel-three .kr-line { width: 28%; line-height: 1.58; }
+            .lyric-panel.panel-three .meet-kr-chip { padding: .14em .28em .18em; }
+        }
+
+        .embrace-lyrics {
+            background: #060606;
+            color: #fff;
+            isolation: isolate;
+        }
+        .embrace-lyrics::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: rgba(0,0,0,.40);
+            z-index: 0;
+        }
+        .embrace-bg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            pointer-events: none;
+            user-select: none;
+            filter: grayscale(1) contrast(1.08) brightness(.55);
+            z-index: -2;
+        }
+        .embrace-bg-a {
+            opacity: .55;
+            transform: scale(1.02);
+        }
+        .embrace-bg-b {
+            opacity: .34;
+            mix-blend-mode: screen;
+            transform: scale(1.05);
+        }
+        .embrace-lyrics p {
+            z-index: 2;
+            color: #fff;
+        }
+        .embrace-jp {
+            font: 400 clamp(16px, 2.3vw, 34px)/1.3 'KazukiReiwa', serif;
+            letter-spacing: -.045em;
+            text-align: center;
+            left: 50%;
+            width: auto;
+            max-width: 84%;
+            transform: translateX(-50%);
+            white-space: nowrap;
+            text-shadow: 0 1px 8px rgba(0,0,0,.45);
+        }
+        .embrace-top {
+            top: 9%;
+        }
+        .embrace-bottom {
+            bottom: 7.5%;
+        }
+        .embrace-kr {
+            font: 400 clamp(12px, 1.25vw, 18px)/1.55 'JejuMyeongjo', serif;
+            text-shadow: 0 1px 8px rgba(0,0,0,.4);
+            writing-mode: vertical-rl;
+            text-orientation: mixed;
+            letter-spacing: .06em;
+            white-space: nowrap;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+        .embrace-kr-left {
+            left: 4.4%;
+        }
+        .embrace-kr-right {
+            right: 4.4%;
+        }
+        @media (max-width: 768px) {
+            .embrace-jp { font-size: clamp(14px, 3.8vw, 24px); max-width: 90%; }
+            .embrace-top { top: 10.5%; }
+            .embrace-bottom { bottom: 9.5%; }
+            .embrace-kr { font-size: clamp(10px, 2.5vw, 14px); }
+            .embrace-kr-left { left: 3.2%; }
+            .embrace-kr-right { right: 3.2%; }
+        }
+
+    
+         
+        .embrace-lyrics .embrace-jp {
+            font-family: 'Kiribari', sans-serif;
+            font-weight: 400;
+            width: max-content;
+            max-width: none;
+            letter-spacing: -.035em;
+        }
+        .embrace-type-char { visibility: hidden; }
+        .embrace-type-char.typed { visibility: visible; }
+        @media (prefers-reduced-motion: reduce) {
+            .embrace-type-char { visibility: visible; }
+        }
+
+    
+         
+        .embrace-center-art {
+            position: absolute;
+            left: 50%; top: 50%;
+            transform: translate(-50%, -50%);
+            width: 86%; height: 58%;
+            object-fit: contain;
+            object-position: center;
+            z-index: 1;
+            opacity: 1;
+            filter: none;
+            mix-blend-mode: normal;
+            pointer-events: none;
+            user-select: none;
+        }
+         
+        .water-camera { filter: contrast(1.65) brightness(.48); }
+        .embrace-center-art { filter: url(#bbWaterRipple); }
+        .color-cut-jp { color: inherit; }
+        .fall-lyrics { position:absolute; inset:0; overflow:hidden; background:#fff; color:#080808; isolation:isolate; z-index:5; transition: background-color .45s ease, color .45s ease; }
+        .fall-lyrics[hidden] { display:none; }
+        .fall-caption { position:absolute; top:9%; left:5%; right:5%; text-align:center; font:400 clamp(13px,1.5vw,23px)/1.5 'JejuMyeongjo',serif; z-index:2; }
+        .fall-caption span { visibility:hidden; }
+        .fall-caption span.typed { visibility:visible; }
+        .fall-field { position:absolute; inset:20% 2% 2%; overflow:visible; }
+        .fall-glyph { position:absolute; display:flex; align-items:center; justify-content:center; font:400 var(--fs)/1 'Kiribari',sans-serif; white-space:nowrap; transform-origin:center; visibility:hidden; }
+        .fall-glyph b { font:inherit; display:block; flex:none; width:max-content; height:1em; transform:rotate(var(--angle)); }
+
+        .fall-lyrics.emotion-phase { background:#000; color:#fff; }
+        .fall-lyrics.emotion-phase .fall-caption { color:#fff; }
+        .fall-glyph { color: currentColor; }
+        .fall-glyph.emotion-positive { color:#B60000; }
+        .fall-glyph.emotion-negative { color:#729DD4; }
+
+        .fifth-screen.falling-transition .embrace-lyrics { animation: fall-page-out .48s cubic-bezier(.7,0,.2,1) both; }
+        .fifth-screen.falling-transition .fall-lyrics { animation: fall-page-in .48s cubic-bezier(.7,0,.2,1) both; }
+        @keyframes fall-page-out { from { transform:translateY(0); } to { transform:translateY(-100%); } }
+        @keyframes fall-page-in { from { transform:translateY(100%); } to { transform:translateY(0); } }
+        @media(prefers-reduced-motion:reduce) { .embrace-center-art { filter:none; } }
+
+         
+         
+        .fall-door-leaf { position:absolute; inset:0; overflow:hidden; z-index:8; pointer-events:none; }
+        .fall-door-leaf.left { clip-path:inset(0 50% 0 0); }
+        .fall-door-leaf.right { clip-path:inset(0 0 0 50%); }
+        .fall-door-leaf > .fall-lyrics { position:absolute; inset:0; }
+        .ooze-lyrics {
+            position:absolute;
+            inset:0;
+            overflow:hidden;
+            background:#fff;
+            color:#111;
+            display:flex;
+            flex-direction:column;
+            align-items:center;
+            justify-content:center;
+            gap:clamp(22px,4vh,48px);
+            padding:7vh 6vw;
+            text-align:center;
+            isolation:isolate;
+        }
+        .ooze-lyrics[hidden] { display:none; }
+        .ooze-video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:-1; pointer-events:none; }
+        .ooze-lyrics.finished .ooze-video, .ooze-video[hidden] { visibility:hidden; }
+        .ooze-lyrics:not(.finished) { background:#000; }
+        .ooze-lyrics:not(.finished) .ooze-jp-wrap,
+        .ooze-lyrics:not(.finished) .ooze-kr { color:#fff; text-shadow:none; }
+        .ooze-kr {
+            position:absolute;
+            top:9%;
+            left:50%;
+            transform:translateX(-50%);
+            font:400 clamp(13px,1.45vw,22px)/1.5 'JejuMyeongjo', serif;
+            white-space:nowrap;
+        }
+        .ooze-jp-wrap {
+            display:flex;
+            flex-direction:column;
+            align-items:center;
+            gap:clamp(10px,2vh,26px);
+        }
+        .ooze-jp {
+            font:400 clamp(34px,6.2vw,108px)/1.08 'Kiribari', sans-serif;
+            letter-spacing:-.045em;
+            white-space:nowrap;
+            will-change:opacity, filter, transform, letter-spacing;
+        }
+        .ooze-type-char { visibility:hidden; display:inline-block; }
+        .ooze-type-char.typed { visibility:visible; }
+        .ooze-type-char { white-space:pre; transform-origin:center; }
+        .ooze-lyrics.finished { background:#fff; }
+        .ooze-lyrics.finished .ooze-jp-wrap, .ooze-lyrics.finished .ooze-kr { visibility:hidden; }
+        @media(prefers-reduced-motion:reduce) { .ooze-type-char { visibility:visible; } }
+         
+        .water-lyrics.water-tone-inverted { filter: invert(1); }
+        .full-song-button { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:clamp(16px,3vh,34px); padding:0 4vw 5vh; color:#111; background:linear-gradient(#ffffff33,#ffffff33),url('./back2.png') center / cover no-repeat #fff; pointer-events:none; }
+        .full-song-button a { display:block; width:min(64vw,760px); height:auto; max-height:48vh; pointer-events:auto; cursor:pointer; }
+        .full-song-button img { display:block; width:100%; height:auto; max-height:48vh; object-fit:contain; }
+        .full-song-label { position:static; text-align:center; font:400 clamp(16px,2vw,30px)/1.4 'KazukiReiwa',sans-serif; white-space:nowrap; }
+        .full-song-button[hidden] { display:none; }
+        .color-cut-lyrics.cut-highlight .color-cut-jp { background:#fff; color:#000; padding:.16em .4em; text-shadow:none; }
+        .video-comment.intro-description .video-comment-content { font-size:clamp(11px,1.15vw,19px); line-height:1.95; word-break:keep-all; overflow-wrap:anywhere; max-width:84%; text-shadow:none; color:#000; }
+        .video-comment.intro-description .intro-highlight { background:#fff; color:#000; padding:.15em .35em; box-decoration-break:clone; -webkit-box-decoration-break:clone; }
+
+         
+        .water-text-stage { position:absolute; inset:0; z-index:1; transform-origin:50% 50%; }
+         
+        .embrace-lens { opacity:0; filter:url(#bbHoverRipple); }
+        .embrace-lyrics.bb-hover .embrace-center-art:not(.embrace-lens) {
+            mask-image:radial-gradient(circle at var(--bb-x) var(--bb-y), transparent 0, transparent 45px, #000 115px);
+        }
+        .embrace-lyrics.bb-hover .embrace-lens {
+            opacity:1; mask-image:radial-gradient(circle at var(--bb-x) var(--bb-y), #000 0, #000 45px, transparent 115px);
+        }
+        @media(prefers-reduced-motion:reduce) { .embrace-lens { filter:invert(1); } }
+
+    </style>
+</head>
+
+<body>
+    <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true"><defs><filter id="spinMosaic" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB" primitiveUnits="userSpaceOnUse"><feImage href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAOCAIAAACQKrqGAAAALElEQVR4nGP89q3hHQPDWwaGd0gIK5eF4R0DkYCF4S3xSkkwdcCVjnqLaFMBZ2wayMzTVysAAAAASUVORK5CYII=" x="0" y="0" width="14" height="14" preserveAspectRatio="none" result="block"/><feTile in="block" result="grid"/><feDisplacementMap in="SourceGraphic" in2="grid" scale="14" xChannelSelector="R" yChannelSelector="G"/></filter></defs></svg>
+
+    <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true"><defs><filter id="bbWaterRipple" x="-10%" y="-15%" width="120%" height="130%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".007 .022" numOctaves="2" seed="8" result="waves" id="bbWaveNoise"/><feDisplacementMap in="SourceGraphic" in2="waves" scale="10" xChannelSelector="R" yChannelSelector="G"/></filter><filter id="bbHoverRipple" x="-15%" y="-20%" width="130%" height="140%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".013 .035" numOctaves="2" seed="8" result="waves" id="bbHoverNoise"/><feDisplacementMap in="SourceGraphic" in2="waves" scale="48" xChannelSelector="R" yChannelSelector="G"/></filter></defs></svg>
+    
+    <div class="screen first-screen" id="firstScreen">
+
+        <div class="play-prompt" id="playPrompt">Click to play</div>
+        
+        <div class="title" id="title">
+            <span class="title-line">さよなら</span>
+            <span class="title-line second">テンダー</span>
+        </div>
+
+        
+        <span class="korean kr-an">안</span>
+        <span class="korean kr-nyeong">녕</span>
+        <span class="korean kr-ten">텐</span>
+        <span class="korean kr-deo">더</span>
+
+        
+        <div class="artist">
+            koyori, 初音ミク
+        </div>
+
+    </div>
+
+    
+    <div class="screen second-screen" id="secondScreen">
+
+        
+        <div class="video-container">
+
+            
+            <video id="mainVideo" playsinline muted preload="auto">
+                <source src="./22.MOV">
+                브라우저가 영상을 지원하지 않습니다.
+            </video>
+
+            
+            <div class="color-overlay" id="colorOverlay"></div>
+
+            
+            <div class="video-comment" id="videoComment" aria-live="off">
+                <span class="video-comment-content" id="videoCommentContent"></span>
+            </div>
+
+        </div>
+
+        
+        <div class="video-instruction" id="videoInstruction">
+            [ 비트에 맞게 영상을 클릭해 보세요 ]
+        </div>
+
+    </div>
+
+    
+    <div class="screen third-screen" id="thirdScreen">
+
+        
+        <div class="ending-text ending-intro" id="endingIntro">
+            <span class="ending-main">この曲は</span>
+            <span class="ending-subtitle">[이 곡은]</span>
+        </div>
+
+        
+        <div class="ending-text ending-title" id="endingTitle">
+            <span class="ending-main">さよならテンダー</span>
+            <span class="ending-subtitle">[안녕 텐더]</span>
+        </div>
+
+        
+        <div class="ending-text ending-artist" id="endingArtist">
+            <span class="ending-main">By. koyori, 初音ミク</span>
+        </div>
+
+        
+        <main class="collage" id="collage" aria-label="さよなら、テンダー 콜라주">
+            <div class="collage-stage" id="collageStage">
+            <p class="collage-note note-thanks">그을려버린 “고마워”,</p>
+            <img class="art burn" src="./burn.png" alt="">
+            <p class="collage-text charcoal"><span>煤</span><span>け</span><span class="tail">た</span></p>
+            <img class="art bow" src="./bow.png" alt="">
+            <p class="collage-text thanks">ありがとう</p>
+            <p class="collage-text inside"><span class="inside-main">中身</span><span class="inside-particle">を</span></p>
+            <p class="collage-text wipe"><span class="blk">拭</span><span class="wipe-verb">えない</span></p>
+            <p class="collage-note note-wipe">속까지 닦아낼 순 없어</p>
+            <img class="art mouth" src="./mouth.png" alt="">
+            <img class="art clean" src="./clean.png" alt="">
+            <img class="art cross" src="./x.png" alt="">
+
+            <img class="art kid" src="./kid.png" alt="">
+            <img class="art brain" src="./brain.png" alt="">
+            <div class="censor" aria-hidden="true"></div>
+            <p class="collage-text quote">“私頭悪いのよ”</p>
+            <p class="collage-note quote-note">“난 머리가 나빠”</p>
+            <img class="art finger" src="./finger.png" alt="">
+            <p class="collage-note finger-note">그건 네가 늘 하던 말이었지</p>
+            <p class="collage-text finger-caption">君の常套句さ。</p>
+            </div>
+        </main>
+    </div>
+
+    <div class="screen fourth-screen" id="fourthScreen" inert aria-hidden="true">
+        
+        <section class="lyric-extension" id="lyricExtension" aria-label="이어서 나오는 가사">
+            <section class="door-lyric-panel" aria-label="Door lyric interlude">
+               
+                <div class="door-stage">
+                    <p class="door-overlay-line jp-top">嗄れたドアの音</p>
+                    <div class="door-interlude">
+                        <video id="doorVideo" muted loop playsinline preload="metadata" aria-label="Door 영상">
+                            <source src="./door.mov">
+                        </video>
+                    </div>
+                    <p class="door-overlay-line kr-middle" id="doorTyping">쉰 소리로 울리는 문짝, 모든 게 사라져가네</p>
+                    <p class="door-overlay-line jp-bottom"><em>何も居なくなる</em></p>
+                </div>
+            </section>
+            <section class="lyric-panel panel-two">
+                <img class="spin-art" src="./spin.gif" alt="" aria-hidden="true">
+                <img class="spin-background" src="./spin.gif" alt="" aria-hidden="true">
+               
+                <p class="jp-line"><span class="run-nowrap">だいぶ全力疾走してたかも</span><em><br>息切れ待たずに</em></p>
+                <p class="kr-line">숨 돌릴 틈도 없이, 끝없이 전력질주하고 있었을지도 몰라</p>
+            </section>
+            <section class="lyric-panel panel-three">
+               
+                <p class="jp-line"><span class="meet-lead"><span class="meet-title">出逢えば</span><span class="meet-dots" aria-hidden="true"></span></span><em><span class="meet-row">少し<span class="meet-kiribari">甘過</span>ぎるくらいが</span><span class="meet-row"><span class="meet-kiribari">丁度良</span>いのさ</span></em></p>
+                <p class="kr-line"><span class="meet-kr-chip">만나게 된다면,</span><br><span class="meet-kr-chip">살짝은</span><br><span class="meet-kr-chip">어리광 피울 수 있을 정도가</span><br><span class="meet-kr-chip">딱</span><br><span class="meet-kr-chip">좋을 텐데......</span></p>
+            </section>
+            <section class="lyric-panel panel-four">
+                <video class="bus-source" id="busVideo" src="./bus.mp4" muted loop playsinline preload="auto" aria-hidden="true"></video>
+                <canvas class="bus-wall" id="busWall" aria-hidden="true"></canvas>
+               
+                <p class="jp-line"><span class="twilight-row">黄昏繰り返した</span><em class="twilight-row">この街で</em></p>
+                <p class="kr-line">해질녘이 거듭되던 이 거리에서</p>
+            </section>
+        </section>
+
+    </div>
+
+    
+    <div class="screen fifth-screen" id="fifthScreen" inert aria-hidden="true">
+        <canvas class="color-cut-stage" id="colorCutStage" hidden aria-hidden="true"></canvas>
+        <div class="color-cut-lyrics" id="colorCutLyrics" hidden><p class="color-cut-jp" lang="ja"></p><p class="color-cut-kr" lang="ko"></p></div>
+        <section class="water-lyrics" id="waterLyrics" hidden aria-label="이어서 나오는 가사">
+            <div class="water-text-stage">
+            <p class="water-jp" lang="ja"><span class="water-cluster water-cluster-a water-heavy">しっちゃか</span><span class="water-cluster water-cluster-b"><span class="water-heavy">めっちゃか</span>に</span><span class="water-cluster water-cluster-c">してくれ<span class="water-heavy">ちゃってさ</span>あ</span></p>
+            <p class="water-jp water-second" lang="ja"><span class="water-heavy">よくも</span>まぁ</p>
+            <p class="water-kr" lang="ko"><span class="water-chunk kr-a1" data-sync="a">엉</span><span class="water-chunk kr-a2" data-sync="a">망</span><span class="water-chunk kr-a3" data-sync="a">진</span><span class="water-chunk kr-a4" data-sync="a">창으로</span><span class="water-chunk kr-b1" data-sync="b">만들어</span><span class="water-chunk kr-b2" data-sync="c">놓고도,</span><span class="water-chunk kr-c" data-sync="d">참 태연하구나</span></p>
+            </div>
+            <canvas class="water-camera" id="waterCamera" width="64" height="40" hidden aria-hidden="true"></canvas>
+            <canvas class="water-camera-hover" id="waterCameraHover" width="64" height="40" hidden aria-hidden="true"></canvas>
+        </section>
+        <section class="embrace-lyrics" id="embraceLyrics" hidden aria-label="다음 가사">
+            <img class="embrace-bg embrace-bg-a" src="./black-01.png" alt="" aria-hidden="true">
+            <img class="embrace-bg embrace-bg-b" src="./black-02.png" alt="" aria-hidden="true">
+            <img class="embrace-center-art" src="./bb.png" alt="" aria-hidden="true">
+            <img class="embrace-center-art embrace-lens" src="./bb.png" alt="" aria-hidden="true">
+            <p class="embrace-jp embrace-top" lang="ja">なんとなくわかってたけど</p>
+            <p class="embrace-jp embrace-bottom" lang="ja">抱き返してはくれないか</p>
+            <p class="embrace-kr embrace-kr-left" lang="ko">어렴풋이 알고 있었지만,</p>
+            <p class="embrace-kr embrace-kr-right" lang="ko">그래도 한 번 더 안아줄 순 없을까?</p>
+        </section>
+        <section class="fall-lyrics" id="fallLyrics" hidden aria-label="ワザとらしく零したヴィヴィッドな感情が">
+            <p class="fall-caption" lang="ko">일부러 흘려보낸 선명한 감정들이</p>
+            <div class="fall-field" aria-hidden="true"></div>
+        </section>
+        <section class="ooze-lyrics" id="oozeLyrics" hidden aria-label="やがてじっとり広がって 僕に告げていくのだろう">
+            <video class="ooze-video" id="lastVideo" src="./last.mp4" muted playsinline preload="auto" aria-hidden="true"></video>
+            <p class="ooze-kr" lang="ko">이윽고 촉촉이 번져가며, 내게 말을 걸겠지</p>
+            <div class="ooze-jp-wrap" aria-hidden="true">
+                <p class="ooze-jp ooze-line-one" lang="ja">やがてじっとり広がって</p>
+                <p class="ooze-jp ooze-line-two" lang="ja">僕に告げていくのだろう</p>
+            </div>
+            <div class="full-song-button" id="fullSongButton" hidden><a href="https://youtu.be/yEmM8YIAKgI?si=bQq60M9sm9Q9cE-j" target="_blank" rel="noopener noreferrer" aria-label="Listen to the full song on YouTube"><img src="./tn.png" alt="さよならテンダー — koyori"></a><p class="full-song-label">Click to listen to the full song</p></div>
+        </section>
+    </div>
+
+    <button type="button" id="introSkip" hidden>Skip</button>
+    <nav class="lyric-nav" id="lyricNav" aria-label="가사 이동" hidden>
+        <button type="button" id="pauseLyric" aria-label="일시정지" title="일시정지 (Space)">Ⅱ</button>
+        <button type="button" id="prevLyric" aria-label="이전 가사" title="이전 가사">←</button>
+        <button type="button" id="nextLyric" aria-label="다음 가사" title="다음 가사">→</button>
+    </nav>
+    
+    <audio id="bgMusic" preload="auto" loop>
+        <source src="./v.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        let playbackPaused = false, pausedAt = 0, pausedTotal = 0;
+        const frozenAnimations = new Set();
+        const clockNow = () => (playbackPaused ? pausedAt : performance.now()) - pausedTotal;
+        function timelineFrame(callback) {
+            return requestAnimationFrame(() => {
+                if (playbackPaused) timelineFrame(callback);
+                else callback(clockNow());
+            });
+        }
+        function timelineTimeout(callback, delay) {
+            const due = clockNow() + delay;
+            function check(now) {
+                if (now >= due) callback();
+                else timelineFrame(check);
+            }
+            timelineFrame(check);
+        }
+        function playMedia(media) {
+            if (!playbackPaused) media.play().catch(error => console.error('재생 실패:', error));
+        }
+
+         
+        const doorVideo = document.getElementById('doorVideo');
+        const doorTyping = document.getElementById('doorTyping');
+        const doorStage = doorVideo.closest('.door-stage');
+        const doorSentence = doorTyping.textContent;
+        doorTyping.setAttribute('aria-label', doorSentence);
+        const doorLetters = Array.from(doorSentence, char => {
+            const span = document.createElement('span');
+            span.textContent = char;
+            span.setAttribute('aria-hidden', 'true');
+            return span;
+        });
+        doorTyping.replaceChildren(...doorLetters);
+        function fitDoorVideo() {
+            if (doorVideo.videoWidth && doorVideo.videoHeight) {
+                doorStage.style.setProperty('--door-ratio', doorVideo.videoWidth / doorVideo.videoHeight);
+            }
+        }
+        doorVideo.addEventListener('loadedmetadata', fitDoorVideo);
+        fitDoorVideo();
+        let lastDoorCount = -1;
+        function updateDoorTyping(elapsed = 0) {
+            
+            const fraction = elapsed < 3500 ? elapsed / 3500 : elapsed < 4000 ? 1 : Math.max(0, 1 - (elapsed - 4000) / 1500);
+            const count = Math.floor(fraction * doorLetters.length + .00001);
+            if (count !== lastDoorCount) {
+                doorLetters.forEach((span, i) => span.classList.toggle('typed', i < count));
+                lastDoorCount = count;
+            }
+        }
+
+        const title = document.getElementById('title');
+        const firstScreen = document.getElementById('firstScreen');
+        const secondScreen = document.getElementById('secondScreen');
+
+        const mainVideo = document.getElementById('mainVideo');
+        const bgMusic = document.getElementById('bgMusic');
+
+        const colorOverlay = document.getElementById('colorOverlay');
+        const videoComment = document.getElementById('videoComment');
+        const videoCommentContent = document.getElementById('videoCommentContent');
+        const videoInstruction = document.getElementById('videoInstruction');
+
+        const endingIntro = document.getElementById('endingIntro');
+        const endingTitle = document.getElementById('endingTitle');
+        const endingArtist = document.getElementById('endingArtist');
+        const thirdScreen = document.getElementById('thirdScreen');
+        const collage = document.getElementById('collage');
+        const lyricExtension = document.getElementById('lyricExtension');
+
+         
+        function fitCollageText() {
+            if (!collage) return;
+            const items = collage.querySelectorAll('.collage-text, .collage-note, .cutout');
+            
+            items.forEach(el => { el.style.fontSize = ''; });
+
+            const edge = collage.getBoundingClientRect().right - 6;
+            items.forEach(el => {
+                let base = parseFloat(getComputedStyle(el).fontSize);
+                if (!Number.isFinite(base) || base <= 0) return;
+                for (let attempt = 0; attempt < 12; attempt++) {
+                    const box = el.getBoundingClientRect();
+                    if (box.right <= edge) break;
+                    const available = edge - box.left;
+                    if (available <= 0) break;
+                    const factor = Math.max(0.5, Math.min(0.96, available / box.width));
+                    base *= factor;
+                    el.style.fontSize = `${base}px`;
+                }
+            });
+        }
+
+        window.addEventListener('resize', fitCollageText);
+        if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(fitCollageText);
+        }
+        window.addEventListener('load', fitCollageText);
+
+
+        let started = false;
+        let videoEnded = false;
+
+         
+        const colors = [
+            'rgba(255, 0, 0, 0.35)',
+            'rgba(0, 100, 255, 0.35)',
+            'rgba(0, 255, 100, 0.35)',
+            'rgba(180, 0, 255, 0.35)',
+            'rgba(255, 230, 0, 0.35)',
+            'rgba(255, 0, 150, 0.35)',
+            'rgba(0, 255, 255, 0.35)',
+            'rgba(255, 130, 0, 0.35)'
+        ];
+
+         
+        const comments = [
+            `70～80年代のブルース感が半端ねえ　まさかボカロでこういう曲聞けるとは思わんかったよね
+エンヴィーとか曖昧劣情Loverとか未来景イノセンスの時点でこのPはすげぇと思ってたけどここまで多彩とは`,
+            `どのボカロにもない愛憎がじわじわと染み込んでくるこの感じ好きすぎる`,
+            `Damn, I hate when awesome songs don't have the exposure they deserve. At least it came to me now.`,
+            `この、学校の帰り道みたいな背景クッソ好き
+ため息とかつきながら帰ってそう`,
+            `夕方の赤い空が暗くなって、紫に近い感じになる一瞬の怪しい雰囲気と、ほのかなノスタルジックさを感じさせる曲が電ポルｐさんの持ち味だと思う！
+つまりこの曲は最高。`,
+            `Still very good in 2026, 7 years later!`,
+            `인정이지`,
+            `この雰囲気マジ好き♡T^T♡`
+        ];
+
+        let colorIndex = 0;
+
+         
+        function fitVideoComment() {
+            if (!videoComment.classList.contains('show') || videoComment.classList.contains('intro-description')) return;
+
+            const area = videoComment.getBoundingClientRect();
+            const style = getComputedStyle(videoComment);
+            const availableWidth = area.width - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+            const availableHeight = area.height - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+            if (availableWidth <= 0 || availableHeight <= 0) return;
+
+            let low = 8;
+            let high = Math.max(40, availableWidth * 0.5);
+
+            
+            for (let i = 0; i < 16; i++) {
+                const middle = (low + high) / 2;
+                videoCommentContent.style.fontSize = middle + 'px';
+                if (videoCommentContent.scrollHeight <= availableHeight * 0.94 &&
+                    videoCommentContent.scrollWidth <= availableWidth + 1) {
+                    low = middle;
+                } else {
+                    high = middle;
+                }
+            }
+            videoCommentContent.style.fontSize = low + 'px';
+        }
+
+        window.addEventListener('resize', fitVideoComment);
+        mainVideo.addEventListener('loadedmetadata', fitVideoComment);
+        document.fonts.ready.then(fitVideoComment);
+
+         
+        title.addEventListener('click', function() {
+
+            if (started) return;
+            started = true;
+
+             
+            firstScreen.classList.add('hidden');
+            document.getElementById('introSkip').hidden = false;
+
+             
+            mainVideo.currentTime = 0;
+            bgMusic.currentTime = 0;
+
+            mainVideo.muted = true;
+            videoCommentContent.innerHTML = '<span class="intro-highlight">이 웹은 さよならテンダー(안녕 텐더) - koyori 의 가사를 다양한 웹 애니메이션으로 즐길 수 있는 인터랙티브 리릭 웹입니다. 커서를 자유롭게 움직이고 탐험하며 곡을 즐겨 주세요.</span>';
+            videoComment.classList.add('show', 'intro-description');
+            videoCommentContent.style.fontSize = '';
+
+            mainVideo.play().catch(error => {
+                console.error('영상 재생 실패:', error);
+            });
+
+            bgMusic.play().catch(error => {
+                console.error('음악 재생 실패:', error);
+            });
+
+        });
+
+        document.getElementById('playPrompt').addEventListener('click', () => title.click());
+        document.getElementById('introSkip').addEventListener('click', skipToEnding);
+
+         
+        mainVideo.addEventListener('timeupdate', function() {
+
+            if (!videoEnded && mainVideo.currentTime >= 16) {
+                videoInstruction.classList.add('show');
+            }
+
+        });
+
+         
+        secondScreen.addEventListener('click', function(event) {
+
+            if (!started || videoEnded) return;
+
+            const rect = mainVideo.getBoundingClientRect();
+            const insideVideo = event.clientX >= rect.left && event.clientX < rect.right &&
+                event.clientY >= rect.top && event.clientY < rect.bottom;
+            if (!insideVideo) {
+                skipToEnding();
+                return;
+            }
+
+             
+            colorOverlay.style.backgroundColor = colors[colorIndex];
+            videoComment.classList.remove('intro-description');
+            videoCommentContent.textContent = comments[colorIndex];
+             
+            videoComment.classList.toggle('japanese', colorIndex !== 6);
+            videoComment.classList.add('show');
+            fitVideoComment();
+
+             
+            colorIndex = (colorIndex + 1) % colors.length;
+
+        });
+         
+        let autoScrolling = false;
+        const COLLAGE_DELAY_MS = 2000;
+        const FIRST_SCROLL_MS = 5500;
+        const ORIGINAL_FIRST_SCROLL_MS = 6000;
+        const FAST_SCROLL_MS = 650;
+        const SECOND_SCROLL_MS = 6500;
+        const COLLAGE_SCROLL_MS = FIRST_SCROLL_MS + FAST_SCROLL_MS + SECOND_SCROLL_MS;
+        const LYRIC_GAP_MS = 1000;
+        let timelineEpoch = 0;
+        let currentLyric = 0;
+        let musicAnchor = null;
+        let pendingMusicSeek = null;
+        const lyricNav = document.getElementById('lyricNav');
+        const prevLyric = document.getElementById('prevLyric');
+        const nextLyric = document.getElementById('nextLyric');
+        const collageTotal = COLLAGE_DELAY_MS + COLLAGE_SCROLL_MS;
+        const fourthStarts = [0, 5500, 12500, 22000, 28000];
+        const LYRIC_ARRIVAL_MS = 700;
+        const PANEL_TWO_NEXT_EARLY_MS = 320;
+        const fourthArrival = t => t > 0 && t < fourthStarts[fourthStarts.length - 1] ? t + LYRIC_ARRIVAL_MS : t;
+        const WATER_HOLD_MS = 6200;
+        const EMBRACE_HOLD_MS = 6500;
+        const FALL_HOLD_MS = 6000;
+        const OOZE_DOOR_MS = 920;
+        const navOffsets = [0, COLLAGE_DELAY_MS + FIRST_SCROLL_MS + FAST_SCROLL_MS,
+            ...fourthStarts.map(t => collageTotal + 1200 + fourthArrival(t))];
+        navOffsets.push(navOffsets[6] + 1200 + (window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1400) + WATER_HOLD_MS + 850);
+        navOffsets.push(navOffsets[7] + EMBRACE_HOLD_MS + 480);
+        navOffsets.push(navOffsets[8] + FALL_HOLD_MS + OOZE_DOOR_MS);
+        const busVideo = document.getElementById('busVideo');
+        const busWall = document.getElementById('busWall');
+        const busContext = busWall.getContext('2d');
+        const busPanel = busWall.closest('.panel-four');
+        let busPointer = null, busElapsed = 0;
+        const busInverted = new Set();
+        const colorCutStage = document.getElementById('colorCutStage');
+        const colorCutStageCtx = colorCutStage.getContext('2d');
+        const colorCutPalette = ['#729DD4', '#ffffff', '#B60000', '#151515'];
+        const colorCutImages = ['1.jpg', '2.jpg', '3.jpg', '4.jpg'].map(src => { const img = new Image(); img.src = './' + src; return img; });
+        let currentColorCut = -1;
+        function drawColorCutStage(index) {
+            currentColorCut = index;
+            const ctx = colorCutStageCtx;
+            if (!ctx) return;
+            const img = colorCutImages[index];
+            const tint = colorCutPalette[index];
+            const w = colorCutStage.clientWidth || fifthScreen.clientWidth;
+            const h = colorCutStage.clientHeight || fifthScreen.clientHeight;
+            if (!w || !h) return;
+            const scale = Math.min(1.5, window.devicePixelRatio || 1);
+            const cw = Math.round(w * scale), ch = Math.round(h * scale);
+            colorCutStage.width = cw; colorCutStage.height = ch;
+            ctx.fillStyle = tint; ctx.fillRect(0,0,cw,ch);
+            if (!img.complete || !img.naturalWidth) {
+                img.onload = () => { if (currentColorCut === index && !colorCutStage.hidden) safeDrawColorCut(index); };
+                return;
+            }
+            const dot = Math.max(8, Math.round(Math.min(cw,ch)/68));
+            const cols = Math.ceil(cw/dot), rows = Math.ceil(ch/dot);
+            const off = document.createElement('canvas');
+            off.width=cols; off.height=rows;
+            const oc=off.getContext('2d');
+            const ratio=cw/ch, ir=img.naturalWidth/img.naturalHeight;
+            const sw=ir>ratio ? img.naturalHeight*ratio : img.naturalWidth;
+            const sh=ir>ratio ? img.naturalHeight : img.naturalWidth/ratio;
+            oc.filter= index===1 ? 'grayscale(1) contrast(1.65) brightness(1.4)' : index===3 ? 'grayscale(1) contrast(1.8) brightness(.75)' : 'grayscale(1) contrast(1.8)';
+            oc.drawImage(img,(img.naturalWidth-sw)/2,(img.naturalHeight-sh)/2,sw,sh,0,0,cols,rows);
+            
+            oc.filter='none';
+            if (index===0 || index===2) { oc.globalCompositeOperation='multiply'; oc.fillStyle=tint; oc.fillRect(0,0,cols,rows); }
+            oc.globalCompositeOperation='source-over';
+            ctx.fillStyle= index===1 ? '#ffffff' : index===0 ? '#22334a' : index===2 ? '#310000' : '#080808'; ctx.fillRect(0,0,cw,ch);
+            const tw=cw/cols, th=ch/rows;
+            ctx.save(); ctx.beginPath();
+            for(let y=0;y<rows;y++) for(let x=0;x<cols;x++) {
+                const px=(x+.5)*tw, py=(y+.5)*th, r=Math.min(tw,th)*.44;
+                ctx.moveTo(px+r,py); ctx.arc(px,py,r,0,Math.PI*2);
+            }
+            ctx.clip(); ctx.imageSmoothingEnabled=false;
+            ctx.drawImage(off,0,0,cw,ch); ctx.restore();
+        }
+        function safeDrawColorCut(index) {
+            try { drawColorCutStage(index); }
+            catch (error) {
+                console.warn('Color-cut image rendering failed; continuing playback.',error);
+                colorCutStage.hidden=true;
+                fifthScreen.style.backgroundColor=colorCutPalette[index];
+            }
+        }
+        window.addEventListener('resize', () => { if (!colorCutStage.hidden && currentColorCut >= 0) safeDrawColorCut(currentColorCut); });
+        busPanel.addEventListener('pointermove', event => {
+            if (event.pointerType === 'touch') return;
+            busPointer = { x: event.clientX, y: event.clientY };
+            if (currentLyric === 5 && playbackPaused) drawBusWall(busElapsed);
+        });
+        busPanel.addEventListener('pointerleave', () => {
+            busPointer = null;
+            if (currentLyric === 5 && playbackPaused) drawBusWall(busElapsed);
+        });
+        function drawBusWall(elapsed) {
+            busElapsed = elapsed;
+            if (!busContext) return;
+            const w = busWall.clientWidth, h = busWall.clientHeight;
+            if (!w || !h) return;
+            const scale = Math.min(1.5, window.devicePixelRatio || 1);
+            const cw = Math.round(w * scale), ch = Math.round(h * scale);
+            if (busWall.width !== cw || busWall.height !== ch) { busWall.width = cw; busWall.height = ch; }
+            busContext.clearRect(0, 0, cw, ch);
+            if (busVideo.readyState < 2 || !busVideo.videoWidth) return;
+            const cols = w < 600 ? 7 : 12;
+            const tileW = cw / cols;
+            const rows = Math.max(1, Math.ceil(ch / (tileW / (busVideo.videoWidth / busVideo.videoHeight))));
+            const tileH = ch / rows;
+            const total = cols * rows;
+            const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const count = reduced ? total : Math.min(total, 1 + Math.floor(Math.max(0, elapsed) / (2700 / Math.max(1, total - 1))));
+            const sourceRatio = busVideo.videoWidth / busVideo.videoHeight;
+            const tileRatio = tileW / tileH;
+            const sw = sourceRatio > tileRatio ? busVideo.videoHeight * tileRatio : busVideo.videoWidth;
+            const sh = sourceRatio > tileRatio ? busVideo.videoHeight : busVideo.videoWidth / tileRatio;
+            const rect = busWall.getBoundingClientRect();
+            const px = busPointer ? (busPointer.x - rect.left) * cw / rect.width : -1;
+            const py = busPointer ? (busPointer.y - rect.top) * ch / rect.height : -1;
+            const hovered = px >= 0 && px < cw && py >= 0 && py < ch ? Math.floor(py / tileH) * cols + Math.floor(px / tileW) : -1;
+            if (hovered >= 0 && hovered < count) busInverted.add(hovered);
+            for (let j = 0; j < count; j++) {
+                const x = j % cols, y = Math.floor(j / cols);
+                busContext.filter = busInverted.has(j) ? 'invert(1)' : 'none';
+                busContext.drawImage(busVideo, (busVideo.videoWidth - sw) / 2, (busVideo.videoHeight - sh) / 2, sw, sh, x * tileW, y * tileH, tileW + .5, tileH + .5);
+            }
+            busContext.filter = 'none';
+        }
+        function setLyricIndex(index) {
+            if (index !== currentLyric) {
+                if (index === 5) { busInverted.clear(); busVideo.currentTime = 0; playMedia(busVideo); }
+                else { busPointer = null; busVideo.pause(); if (busContext) busContext.clearRect(0, 0, busWall.width, busWall.height); }
+            }
+            currentLyric = index;
+            lyricNav.hidden = false;
+            prevLyric.disabled = index === 0;
+            nextLyric.disabled = index === navOffsets.length - 1;
+        }
+        function applyMusicSeek() {
+            if (pendingMusicSeek === null || bgMusic.readyState < 1) return;
+            const target = pendingMusicSeek;
+            pendingMusicSeek = null;
+            const duration = bgMusic.duration;
+            bgMusic.currentTime = Number.isFinite(duration) && duration > 0 ? ((target % duration) + duration) % duration : Math.max(0, target);
+        }
+        bgMusic.addEventListener('loadedmetadata', applyMusicSeek);
+        function seekLyricMusic(index) {
+            restoreOozeVolume();
+            pendingMusicSeek = (musicAnchor ?? 0) + navOffsets[index] / 1000;
+            applyMusicSeek();
+            playMedia(bgMusic);
+        }
+        function prepareLyricTyping() {
+            const lines = [...collage.querySelectorAll('.charcoal, .thanks, .inside, .wipe')];
+            lines.forEach(line => {
+                if (line.querySelector(".lyric-glyph")) return;
+                let index = 0;
+                const walker = document.createTreeWalker(line, NodeFilter.SHOW_TEXT);
+                const nodes = [];
+                while (walker.nextNode()) nodes.push(walker.currentNode);
+                nodes.forEach(node => {
+                    const fragment = document.createDocumentFragment();
+                    for (const char of Array.from(node.nodeValue)) {
+                        const glyph = document.createElement('span');
+                        glyph.className = 'lyric-glyph';
+                        glyph.style.setProperty('--glyph-index', index++);
+                        glyph.textContent = char;
+                        fragment.appendChild(glyph);
+                    }
+                    node.replaceWith(fragment);
+                });
+            });
+            return lines;
+        }
+        function revealCollage(offset = 0) {
+            const epoch = ++timelineEpoch;
+            if (musicAnchor === null) musicAnchor = bgMusic.currentTime;
+            collageComplete = false;
+            autoScrolling = true;
+            thirdScreen.inert = false;
+            thirdScreen.classList.remove('collage-complete');
+            fourthScreen.classList.remove('active');
+            fourthScreen.inert = true;
+            fourthScreen.setAttribute('aria-hidden', 'true');
+            fifthScreen.classList.remove('active');
+            fifthScreen.style.backgroundColor = '';
+            document.getElementById('colorCutLyrics').hidden = true;
+            colorCutStage.hidden = true;
+            currentColorCut = -1;
+            resetWaterLyrics();
+            fifthScreen.inert = true;
+            fifthScreen.setAttribute('aria-hidden', 'true');
+            doorVideo.pause();
+            setLyricIndex(offset ? 1 : 0);
+            thirdScreen.scrollTop = 0;
+            collage.classList.add('visible');
+            const lines = prepareLyricTyping();
+            lines.forEach(line => line.classList.remove('lyric-typing'));
+            fitCollageText();
+            autoScrolling = true;
+            thirdScreen.classList.add('collage-ready', 'collage-auto');
+            timelineFrame(() => timelineFrame(frameStart => {
+                if (epoch !== timelineEpoch) return;
+                const start = frameStart - offset;
+                collage.classList.add('revealed');
+                const charcoal = collage.querySelector('.charcoal');
+                const thanks = collage.querySelector('.thanks');
+                const inside = collage.querySelector('.inside');
+                const wipe = collage.querySelector('.wipe');
+                const quote = collage.querySelector('.quote');
+                const glyphTime = line => Math.max(0, line.querySelectorAll('.lyric-glyph').length - 1) * (parseFloat(getComputedStyle(line).getPropertyValue('--glyph-step')) || 75) + 220;
+                const startedAt = new Map();
+                function type(line, now) {
+                    if (!startedAt.has(line)) {
+                        startedAt.set(line, now);
+                        line.classList.add('lyric-typing');
+                    }
+                }
+                const finished = (line, now, gap = 0) => startedAt.has(line) && now - startedAt.get(line) >= glyphTime(line) + gap;
+                if (offset) lines.forEach(line => {
+                    startedAt.set(line, start - 10000);
+                    line.classList.add('lyric-typing');
+                });
+                function tick(now) {
+                    if (epoch !== timelineEpoch) return;
+                    
+                    if (now - start < COLLAGE_DELAY_MS) {
+                        thirdScreen.scrollTop = 0;
+                        timelineFrame(tick);
+                        return;
+                    }
+                    const elapsed = now - start - COLLAGE_DELAY_MS;
+                    setLyricIndex(elapsed >= FIRST_SCROLL_MS + FAST_SCROLL_MS ? 1 : 0);
+                    const distance = Math.max(0, collage.offsetHeight - thirdScreen.clientHeight);
+                    const stage = document.getElementById('collageStage');
+                    const firstLast = collage.querySelector('.note-wipe');
+                    const centerAt = (el, fraction) => Math.max(0, Math.min(distance,
+                        el.offsetTop + el.offsetHeight / 2 - stage.offsetHeight * .32 - thirdScreen.clientHeight * fraction));
+                    const firstEnd = centerAt(firstLast, .48);
+                    const secondStart = Math.max(firstEnd, centerAt(quote, .58));
+                    if (elapsed < FIRST_SCROLL_MS) {
+                        
+                        const accelerationStart = Math.min(FIRST_SCROLL_MS - 500,
+                            glyphTime(charcoal) + glyphTime(thanks) + LYRIC_GAP_MS);
+                        const virtualElapsed = elapsed <= accelerationStart ? elapsed :
+                            accelerationStart + (elapsed - accelerationStart) *
+                            (ORIGINAL_FIRST_SCROLL_MS - accelerationStart) / (FIRST_SCROLL_MS - accelerationStart);
+                        thirdScreen.scrollTop = firstEnd * virtualElapsed / ORIGINAL_FIRST_SCROLL_MS;
+                    } else if (elapsed < FIRST_SCROLL_MS + FAST_SCROLL_MS) {
+                        const t = (elapsed - FIRST_SCROLL_MS) / FAST_SCROLL_MS;
+                        thirdScreen.scrollTop = firstEnd + (secondStart - firstEnd) * t;
+                    } else {
+                        const t = Math.min(1, (elapsed - FIRST_SCROLL_MS - FAST_SCROLL_MS) / SECOND_SCROLL_MS);
+                        thirdScreen.scrollTop = secondStart + (distance - secondStart) * t;
+                    }
+                    
+                    type(charcoal, now);
+                    if (finished(charcoal, now)) type(thanks, now);
+                    if (finished(thanks, now, LYRIC_GAP_MS)) type(inside, now);
+                    if (finished(inside, now)) type(wipe, now);
+                    if (elapsed < COLLAGE_SCROLL_MS) timelineFrame(tick);
+                    else {
+                        lines.forEach(line => type(line, now));
+                        thirdScreen.scrollTop = distance;
+                        autoScrolling = false;
+                        thirdScreen.classList.remove('collage-auto');
+                        checkCollageEnd();
+                    }
+                }
+                tick(frameStart);
+            }));
+        }
+
+        const fourthScreen = document.getElementById('fourthScreen');
+        const fifthScreen = document.getElementById('fifthScreen');
+        let collageComplete = false;
+        function atCollageEnd() {
+            return thirdScreen.scrollHeight - thirdScreen.clientHeight - thirdScreen.scrollTop <= 3;
+        }
+        function checkCollageEnd() {
+            if (autoScrolling || collageComplete || !thirdScreen.classList.contains('collage-ready')) return;
+            if (!atCollageEnd()) return;
+            openFourth(0, true);
+        }
+        function openFourth(offset = 0, natural = false) {
+            const epoch = ++timelineEpoch;
+            autoScrolling = false;
+            collageComplete = true;
+            setLyricIndex(2 + fourthStarts.indexOf(offset));
+            fifthScreen.classList.remove('active');
+            fifthScreen.style.backgroundColor = '';
+            document.getElementById('colorCutLyrics').hidden = true;
+            colorCutStage.hidden = true;
+            currentColorCut = -1;
+            resetWaterLyrics();
+            fifthScreen.inert = true;
+            fifthScreen.setAttribute('aria-hidden', 'true');
+            thirdScreen.classList.remove('collage-auto');
+            thirdScreen.classList.add('collage-complete');
+            thirdScreen.inert = true;
+            lyricExtension.classList.add('visible');
+            fourthScreen.scrollTop = 0;
+            panelTyping.forEach(letters => letters.forEach(letter => letter.classList.remove('typed')));
+            lyricExtension.querySelector('.meet-lead').classList.remove('cursor-visible');
+            lyricExtension.querySelector('.meet-dots').textContent = '';
+            fourthScreen.inert = false;
+            fourthScreen.removeAttribute('aria-hidden');
+            fourthScreen.classList.add('active');
+            doorVideo.currentTime = 0;
+            updateDoorTyping();
+            playMedia(doorVideo);
+            if (natural) timelineTimeout(() => { if (epoch === timelineEpoch) startFourthTimeline(0, false, epoch); }, 1200);
+            else {
+                const panel = lyricExtension.querySelectorAll('.door-lyric-panel, .lyric-panel')[fourthStarts.indexOf(offset)];
+                fourthScreen.scrollTop = panel.offsetTop;
+                startFourthTimeline(offset, true, epoch);
+            }
+        }
+         
+         
+        const panelTyping = [...lyricExtension.querySelectorAll('.lyric-panel .jp-line')].map(line => {
+            const walker = document.createTreeWalker(line, NodeFilter.SHOW_TEXT);
+            const nodes = [];
+            while (walker.nextNode()) nodes.push(walker.currentNode);
+            const letters = [];
+            nodes.forEach(node => {
+                const fragment = document.createDocumentFragment();
+                for (const char of Array.from(node.nodeValue)) {
+                    const glyph = document.createElement('span');
+                    glyph.className = 'panel-typing-glyph';
+                    glyph.textContent = char;
+                    fragment.appendChild(glyph);
+                    letters.push(glyph);
+                }
+                node.replaceWith(fragment);
+            });
+            return letters;
+        });
+        function startFourthTimeline(offset = 0, direct = false, epoch = timelineEpoch) {
+            const panels = [...lyricExtension.querySelectorAll('.door-lyric-panel, .lyric-panel')];
+            const starts = fourthStarts.slice(0, -1);
+            const ends = fourthStarts.slice(1);
+            const scrollMs = LYRIC_ARRIVAL_MS;
+            const start = clockNow() - (direct ? fourthArrival(offset) : offset);
+            
+            const snapScrollMs = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 340;
+            function tick(now) {
+                if (epoch !== timelineEpoch) return;
+                const elapsed = Math.max(0, now - start);
+                updateDoorTyping(Math.min(5500, elapsed));
+                const transitionLead = destinationIndex => destinationIndex === 2 ? PANEL_TWO_NEXT_EARLY_MS : 0;
+                let i = 0;
+                while (i + 1 < starts.length && elapsed >= starts[i + 1] + scrollMs - snapScrollMs - transitionLead(i + 1)) i++;
+                setLyricIndex(2 + i);
+                const top = panel => panel.getBoundingClientRect().top - fourthScreen.getBoundingClientRect().top + fourthScreen.scrollTop;
+                if (i === 0) fourthScreen.scrollTop = 0;
+                else {
+                    const t = direct && starts[i] === offset ? 1 : Math.min(1, (elapsed - starts[i] - scrollMs + snapScrollMs + transitionLead(i)) / snapScrollMs);
+                    
+                    const eased = t < .22 ? .26 * Math.pow(t / .22, 2) : 1 - .74 * Math.pow((1 - t) / .78, 3);
+                    const destination = top(panels[i]);
+                    fourthScreen.scrollTop = t >= 1 ? destination : top(panels[i - 1]) + (destination - top(panels[i - 1])) * eased;
+                }
+                if (i === 3) drawBusWall(elapsed - starts[3] - scrollMs + snapScrollMs);
+                
+                panelTyping.forEach((letters, index) => {
+                    const panelIndex = index + 1;
+                    const begin = starts[panelIndex] + scrollMs;
+                    const duration = index === 0 ? ends[panelIndex] - begin - 50 + 500 : (ends[panelIndex] - starts[panelIndex] - scrollMs) * .8;
+                    const progress = Math.max(0, Math.min(1, (elapsed - begin) / duration));
+                    let count = index === 0 && elapsed >= begin ? Math.min(letters.length, 1 + Math.floor(progress * Math.max(0, letters.length - 1) + .00001)) : Math.floor(progress * letters.length + .00001);
+                    if (index === 0) {
+                        
+                        const firstCount = letters.filter(letter => !letter.closest('em')).length;
+                        const step = duration / Math.max(1, letters.length - 1) * .90;
+                        const firstStep = step * .87;
+                        const firstEnd = (firstCount - 1) * firstStep;
+                        const secondBegin = firstCount * step;
+                        const local = elapsed - begin;
+                        if (local < 0) count = 0;
+                        else if (local < firstEnd) count = Math.min(firstCount, 1 + Math.floor(local / firstStep + .00001));
+                        else if (local < secondBegin) count = firstCount;
+                        else count = Math.min(letters.length, firstCount + 1 + Math.floor((local - secondBegin) / step + .00001));
+                    }
+                    if (index === 2) {
+                        const firstCount = letters.filter(letter => !letter.closest('em')).length;
+                        const restCount = letters.length - firstCount;
+                        const previousGap = 2200;
+                        const oldStep = (duration - previousGap) / Math.max(1, letters.length - 2);
+                        
+                        const previousFirstEnd = Math.max(0, firstCount - 1) * oldStep * 1.45;
+                        const previousRestBudget = Math.max(1, ends[panelIndex] - begin - previousFirstEnd - previousGap - 50);
+                        const previousRestStep = Math.min(oldStep * 1.25, previousRestBudget / Math.max(1, restCount - 2 + 1.7));
+                        const finalStep = Math.max(1, previousRestStep * 1.7 - 150) * .9;
+                        const baselineFirstStep = oldStep * 1.60;
+                        const baselineFirstEnd = Math.max(0, firstCount - 1) * baselineFirstStep;
+                        const gap = 900;
+                        const firstStep = (baselineFirstEnd + previousGap - gap) / Math.max(1, firstCount - 1) * .88;
+                        const firstEnd = Math.max(0, firstCount - 1) * firstStep;
+                        const restBudget = Math.max(1, ends[panelIndex] - begin - baselineFirstEnd - previousGap - 50);
+                        const restStep = Math.min(previousRestStep, Math.max(1, (restBudget - finalStep / .9) / Math.max(1, restCount - 2))) * .9;
+                        const local = elapsed - begin;
+                        const restLocal = local - firstEnd - gap;
+                        if (local < 0) count = 0;
+                        else if (local < firstEnd) count = Math.min(firstCount, 1 + Math.floor(local / firstStep));
+                        else if (restLocal < 0) count = firstCount;
+                        else {
+                            const finalAt = (restCount - 2) * restStep + finalStep;
+                            count = firstCount + (restLocal >= finalAt ? restCount : Math.min(restCount - 1, 1 + Math.floor(restLocal / restStep)));
+                        }
+                    }
+                    if (index === 1) {
+                        const titleCount = letters.filter(letter => letter.closest('.meet-title')).length;
+                        const gap = 2400;
+                        
+                        const step = (duration + 800 - 1500) / letters.length;
+                        const titleStep = step * .85;
+                        const titleDuration = Math.max(0, titleCount - 1) * titleStep;
+                        
+                        const restCount = letters.length - titleCount;
+                        const firstRestCount = Array.from('少し甘過ぎるくらいが').length;
+                        const previousLineGap = 1200;
+                        const lineGap = 700;
+                        
+                        const previousRestStep = (duration + 500 - gap - titleDuration) / Math.max(1, restCount);
+                        const baselineRestStep = Math.max(1, ((restCount - 1) * previousRestStep - previousLineGap) / Math.max(1, restCount - 2));
+                        const restStep = baselineRestStep + (previousLineGap - lineGap) / Math.max(1, firstRestCount - 1);
+                        const firstRestEnd = (firstRestCount - 1) * restStep;
+                        
+                        const lastCount = restCount - firstRestCount;
+                        const lastBudget = ends[panelIndex] - begin - titleDuration - gap - firstRestEnd - lineGap - 50;
+                        const lastStep = Math.min(baselineRestStep * 1.25, Math.max(baselineRestStep, lastBudget / Math.max(1, lastCount - 1)));
+                        
+                        const weights = [.8, 2.1, 2.2, 2.1, 2.2];
+                        const scale = Math.min(lastStep, Math.max(1, lastBudget) / weights.reduce((a, b) => a + b, 0));
+                        const lastTimes = [0];
+                        weights.forEach(weight => lastTimes.push(lastTimes[lastTimes.length - 1] + weight * scale));
+                        const local = elapsed - begin;
+                        const restLocal = local - titleDuration - gap;
+                        const cursorElapsed = local - titleDuration;
+                        const meetLead = lyricExtension.querySelector('.meet-lead');
+                        const meetDots = lyricExtension.querySelector('.meet-dots');
+                        const dotsText = '.............';
+                        const blinkOnly = 720;
+                        const dotDuration = Math.max(1, gap - blinkOnly - 80);
+                        const dotStep = dotDuration / dotsText.length;
+                        let dotCount = 0;
+                        if (cursorElapsed >= blinkOnly) dotCount = Math.min(dotsText.length, 1 + Math.floor((cursorElapsed - blinkOnly) / dotStep + .00001));
+                        if (restLocal >= 0) dotCount = dotsText.length;
+                        meetDots.textContent = dotsText.slice(0, dotCount);
+                        
+                        meetLead.classList.toggle('cursor-visible',
+                            cursorElapsed >= 0 && restLocal < 0 && Math.floor(cursorElapsed / 400) % 2 === 0);
+
+                        if (local < 0) count = 0;
+                        else if (local < titleDuration) count = Math.min(titleCount, 1 + Math.floor(local / titleStep + .00001));
+                        else if (restLocal < 0) count = titleCount;
+                        else if (restLocal < firstRestEnd) count = titleCount + Math.min(firstRestCount, 1 + Math.floor(restLocal / restStep + .00001));
+                        else if (restLocal < firstRestEnd + lineGap) count = titleCount + firstRestCount;
+                        else count = Math.min(letters.length, titleCount + firstRestCount + lastTimes.filter(t => t <= restLocal - firstRestEnd - lineGap + .00001).length);
+                    }
+                    letters.forEach((letter, n) => letter.classList.toggle('typed', n < count));
+                });
+                if (elapsed >= ends[ends.length - 1]) {
+                    openFifth();
+                } else timelineFrame(tick);
+            }
+            timelineFrame(tick);
+        }
+        const waterLyrics = document.getElementById('waterLyrics');
+        const embraceLyrics = document.getElementById('embraceLyrics');
+        const embraceTyping = [...embraceLyrics.querySelectorAll('.embrace-jp')].map(line => {
+            const phrase = line.textContent;
+            line.setAttribute('aria-label', phrase);
+            const glyphs = Array.from(phrase, char => {
+                const span = document.createElement('span');
+                span.className = 'embrace-type-char';
+                span.textContent = char;
+                span.setAttribute('aria-hidden', 'true');
+                return span;
+            });
+            line.replaceChildren(...glyphs);
+            return glyphs;
+        });
+        function startEmbraceTyping(epoch, delay) {
+            const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            embraceTyping.flat().forEach(glyph => glyph.classList.toggle('typed', reduced));
+            if (reduced) return;
+            const start = clockNow() + delay;
+            const step = 125, gap = 1000;
+            const secondStart = Math.max(0, embraceTyping[0].length - 1) * step + gap;
+            function tick(now) {
+                if (epoch !== timelineEpoch || embraceLyrics.hidden) return;
+                const elapsed = now - start;
+                embraceTyping.forEach((glyphs, i) => {
+                    const local = elapsed - (i === 0 ? 0 : secondStart);
+                    glyphs.forEach((glyph, j) => glyph.classList.toggle('typed', local >= j * step));
+                });
+                if (elapsed < secondStart + (embraceTyping[1].length - 1) * step) timelineFrame(tick);
+            }
+            timelineFrame(tick);
+        }
+
+        function fitEmbraceLines() {
+            if (embraceLyrics.hidden || !embraceLyrics.clientWidth) return;
+            embraceLyrics.querySelectorAll('.embrace-jp').forEach(line => {
+                line.style.fontSize = '';
+                const available = embraceLyrics.clientWidth * .84;
+                const natural = line.offsetWidth;
+                if (natural > available) line.style.fontSize = (parseFloat(getComputedStyle(line).fontSize) * available / natural) + 'px';
+            });
+        }
+        window.addEventListener('resize', fitEmbraceLines);
+        if (document.fonts) document.fonts.ready.then(fitEmbraceLines);
+        const waterEntranceTimes = [0, 625, 1375, 3975];
+        function prepareWaterLyrics() {
+            const first = waterLyrics.querySelector('.water-jp');
+            const second = waterLyrics.querySelector('.water-second');
+            const kr = waterLyrics.querySelector('.water-kr');
+            
+            const groups = [...first.querySelectorAll('.water-cluster'), second];
+            const typingDuration = 1250;
+            const delays = waterEntranceTimes;
+            groups.forEach((group, i) => {
+                if (i === 2) {
+                    const walker = document.createTreeWalker(group, NodeFilter.SHOW_TEXT);
+                    const nodes = [];
+                    while (walker.nextNode()) nodes.push(walker.currentNode);
+                    const total = nodes.reduce((sum, node) => sum + Array.from(node.nodeValue).length, 0);
+                    let n = 0;
+                    nodes.forEach(node => {
+                        const fragment = document.createDocumentFragment();
+                        for (const char of Array.from(node.nodeValue)) {
+                            const glyph = document.createElement('span');
+                            glyph.className = 'water-type-glyph';
+                            glyph.textContent = char;
+                            glyph.style.setProperty('--drop-delay', `${delays[i] + n++ * (typingDuration - 1) / Math.max(1, total - 1)}ms`);
+                            fragment.appendChild(glyph);
+                        }
+                        node.replaceWith(fragment);
+                    });
+                    return;
+                }
+                const ink = document.createElement('span');
+                ink.className = 'water-ink';
+                ink.style.setProperty('--drop-delay', `${delays[i]}ms`);
+                while (group.firstChild) ink.appendChild(group.firstChild);
+                group.appendChild(ink);
+            });
+            const krChunks = [...kr.querySelectorAll('.water-chunk')];
+            const krDelayMap = { a: delays[0], b: delays[1], c: delays[2], d: delays[3] };
+            krChunks.forEach(chunk => {
+                const ink = document.createElement('span');
+                ink.className = 'water-ink';
+                ink.style.setProperty('--drop-delay', `${krDelayMap[chunk.dataset.sync] ?? delays[3]}ms`);
+                while (chunk.firstChild) ink.appendChild(chunk.firstChild);
+                chunk.appendChild(ink);
+            });
+        }
+        prepareWaterLyrics();
+        const waterTextStage = waterLyrics.querySelector('.water-text-stage');
+        function fitWaterComposition() {
+            if (waterLyrics.hidden || !waterLyrics.clientWidth) return;
+            waterTextStage.style.transform = 'none';
+            const r=waterTextStage.getBoundingClientRect();
+            const parts=[...waterTextStage.querySelectorAll('.water-cluster,.water-second,.water-chunk')].map(e=>e.getBoundingClientRect());
+            const l=Math.min(...parts.map(b=>b.left))-r.left, t=Math.min(...parts.map(b=>b.top))-r.top;
+            const right=Math.max(...parts.map(b=>b.right))-r.left, bottom=Math.max(...parts.map(b=>b.bottom))-r.top;
+            const w=right-l,h=bottom-t;
+            if(!w||!h) return;
+            const k=Math.min(1.75,r.width*.96/w,r.height*.94/h);
+            const cx=(l+right)/2,cy=(t+bottom)/2;
+            const scaledCx=r.width/2+(cx-r.width/2)*k,scaledCy=r.height/2+(cy-r.height/2)*k;
+            const halfW=w*k/2,halfH=h*k/2;
+            const dx=Math.min(r.width*.98-halfW,Math.max(r.width*.02+halfW,scaledCx))-scaledCx;
+            const dy=Math.min(r.height*.97-halfH,Math.max(r.height*.03+halfH,scaledCy))-scaledCy;
+            waterTextStage.style.transform=`translate(${dx}px,${dy}px) scale(${k})`;
+        }
+        window.addEventListener('resize',fitWaterComposition);
+        if(document.fonts) document.fonts.ready.then(fitWaterComposition);
+        const bbArt=embraceLyrics.querySelector('.embrace-center-art:not(.embrace-lens)');
+        function clearBBHover(){ embraceLyrics.classList.remove('bb-hover'); }
+        embraceLyrics.addEventListener('pointerleave',clearBBHover);
+        embraceLyrics.addEventListener('pointermove',event=>{
+            if(event.pointerType==='touch'||!bbArt.naturalWidth||currentLyric!==7){clearBBHover();return;}
+            const r=bbArt.getBoundingClientRect();
+            const scale=Math.min(r.width/bbArt.naturalWidth,r.height/bbArt.naturalHeight);
+            const w=bbArt.naturalWidth*scale,h=bbArt.naturalHeight*scale;
+            const x=event.clientX-r.left,y=event.clientY-r.top;
+            if(x<(r.width-w)/2||x>(r.width+w)/2||y<(r.height-h)/2||y>(r.height+h)/2){clearBBHover();return;}
+            embraceLyrics.style.setProperty('--bb-x',`${x/r.width*100}%`);
+            embraceLyrics.style.setProperty('--bb-y',`${y/r.height*100}%`);
+            embraceLyrics.classList.add('bb-hover');
+        });
+        const fallLyrics = document.getElementById('fallLyrics');
+        const fallField = fallLyrics.querySelector('.fall-field');
+        const fallCaption = fallLyrics.querySelector('.fall-caption');
+        const fallCaptionText = fallCaption.textContent;
+        const fallCaptionGlyphs = Array.from(fallCaptionText, c => { const e=document.createElement('span'); e.textContent=c; return e; });
+        fallCaption.replaceChildren(...fallCaptionGlyphs);
+        const oozeLyrics = document.getElementById('oozeLyrics');
+        const lastVideo = document.getElementById('lastVideo');
+        lastVideo.muted = true;
+        lastVideo.loop = false;
+        lastVideo.addEventListener('ended', () => { lastVideo.hidden = true; });
+        const oozeKr = oozeLyrics.querySelector('.ooze-kr');
+        const oozeTypingTargets = [oozeKr, ...oozeLyrics.querySelectorAll('.ooze-jp')].map(line => {
+            const chars = Array.from(line.textContent);
+            line.textContent = '';
+            const glyphs = chars.map(char => {
+                const span = document.createElement('span');
+                span.className = 'ooze-type-char';
+                span.textContent = char;
+                line.appendChild(span);
+                return span;
+            });
+            return glyphs;
+        });
+        let fallPieces = [];
+        function layoutFall() {
+            const w=fallField.clientWidth, h=fallField.clientHeight;
+            if (!w || !h || !fallPieces.length) return;
+            const n=fallPieces.length;
+            const ctx=document.createElement('canvas').getContext('2d');
+            const base=Math.min(Math.sqrt(w*h/n)*.91,w*.24);
+            let placed=[];
+            
+            for(let attempt=0;attempt<12;attempt++) {
+                placed=[];
+                const factor=Math.pow(.90,attempt);
+                for(const p of fallPieces) {
+                    const size=base*p.size*factor;
+                    ctx.font=`400 ${size}px Kiribari`;
+                    const gw=Math.max(size*.45,ctx.measureText(p.char).width);
+                    const gh=size;
+                    const rad=p.angle*Math.PI/180;
+                    const bw=Math.ceil(Math.abs(gw*Math.cos(rad))+Math.abs(gh*Math.sin(rad)))+1;
+                    const bh=Math.ceil(Math.abs(gw*Math.sin(rad))+Math.abs(gh*Math.cos(rad)))+1;
+                    if(bw>w) break;
+                    const candidates=[0,w-bw,p.bias*(w-bw)];
+                    for(const q of placed) candidates.push(q.x+q.w,q.x-bw,q.x,q.x+q.w-bw);
+                    let best=null;
+                    for(const raw of candidates) {
+                        if(raw<-.01||raw>w-bw+.01) continue;
+                        const x=Math.max(0,Math.min(w-bw,raw));
+                        let bottom=0;
+                        for(const q of placed) if(x<q.x+q.w-.01&&x+bw>q.x+.01) bottom=Math.max(bottom,q.bottom+q.h);
+                        const score=bottom+Math.abs(x-p.bias*(w-bw))*.055;
+                        if(!best||score<best.score) best={x,bottom,score};
+                    }
+                    if(!best||best.bottom+bh>h) break;
+                    placed.push({p,x:best.x,bottom:best.bottom,w:bw,h:bh,size});
+                }
+                if(placed.length===n) break;
+            }
+            for(const q of placed) {
+                const p=q.p;
+                p.el.style.width=q.w+'px'; p.el.style.height=q.h+'px';
+                p.el.style.left=q.x+'px'; p.el.style.top=(h-q.bottom-q.h)+'px';
+                p.el.style.setProperty('--fs',q.size+'px');
+                p.el.style.setProperty('--angle',p.angle+'deg');
+            }
+        }
+        if(document.fonts) document.fonts.ready.then(()=>{if(!fallLyrics.hidden)layoutFall();});
+        window.addEventListener('resize',()=>{if(!fallLyrics.hidden) layoutFall();});
+        function showFall(epoch,direct=false) {
+            if(epoch!==timelineEpoch) return;
+            const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const slide=direct||reduced?0:480;
+            fallLyrics.hidden=false;
+            fallLyrics.classList.remove('emotion-phase');
+            setLyricIndex(8);
+            fallCaptionGlyphs.forEach(e=>e.classList.remove('typed'));
+            const chars=Array.from('ワザとらしく零したヴィヴィッドな感情が');
+            const emotions = [
+                {char:'喜', mood:'positive'},
+                {char:'怒', mood:'negative'},
+                {char:'哀', mood:'negative'},
+                {char:'楽', mood:'positive'},
+                {char:'愛', mood:'positive'},
+                {char:'恋', mood:'positive'},
+                {char:'幸', mood:'positive'},
+                {char:'悲', mood:'negative'},
+                {char:'憂', mood:'negative'},
+                {char:'愁', mood:'negative'}
+            ];
+            const phraseLastDelay = (chars.length - 1) * 115 + 40;
+            const emotionStart = phraseLastDelay + 720;
+            
+            const phrasePattern = [1.72, .52, 1.18, .82, 1.48, .64, 1.32, .58, 1.64, .74, 1.08, .56, 1.42, .68, 1.88, .62, 1.22, .72];
+            const emotionPattern = [1.95, .66, 1.34, .78, 1.58, .62, 1.82, .7, 1.48, .59];
+            fallPieces = chars.map((c,i)=>{
+                const el=document.createElement('span'); el.className='fall-glyph';
+                const glyph=document.createElement('b'); glyph.textContent=c; el.appendChild(glyph);
+                const base = phrasePattern[i % phrasePattern.length] + (Math.random() * .12 - .06);
+                return {el,char:c,size:Math.max(.48, base),angle:Math.random()<.28?0:Math.random()*54-27,bias:Math.random(),delay:i*115+Math.random()*48,mood:'base'};
+            }).concat(emotions.map((item,i)=>{
+                const el=document.createElement('span'); el.className=`fall-glyph emotion-${item.mood}`;
+                const glyph=document.createElement('b'); glyph.textContent=item.char; el.appendChild(glyph);
+                const base = emotionPattern[i % emotionPattern.length] + (Math.random() * .14 - .07);
+                return {el,char:item.char,size:Math.max(.58, base),angle:Math.random()<.22?0:Math.random()*58-29,bias:Math.random(),delay:emotionStart + i*185,mood:item.mood};
+            }));
+            fallField.replaceChildren(...fallPieces.map(p=>p.el)); layoutFall();
+            if(slide) fifthScreen.classList.add('falling-transition');
+            else embraceLyrics.hidden=true;
+            const start=clockNow()+slide;
+            function tick(now){
+                if(epoch!==timelineEpoch||fallLyrics.hidden)return;
+                const t=now-start;
+                if(t>=0){ embraceLyrics.hidden=true; fifthScreen.classList.remove('falling-transition'); }
+                if(reduced || t >= emotionStart - 120) fallLyrics.classList.add('emotion-phase');
+                fallCaptionGlyphs.forEach((e,i)=>e.classList.toggle('typed',reduced||t>=i*95));
+                let pending=false;
+                fallPieces.forEach(p=>{
+                    const f=reduced?1:Math.max(0,Math.min(1,(t-p.delay)/430));
+                    p.el.style.visibility=f>0?'visible':'hidden';
+                    const distance=p.el.offsetTop+fallField.offsetTop+p.el.offsetHeight;
+                    p.el.style.transform=`translateY(${-distance*(1-f*f)}px)`;
+                    if(f<1) pending=true;
+                });
+                if(pending||t<fallCaptionGlyphs.length*95) timelineFrame(tick);
+            }
+            timelineFrame(tick);
+            timelineTimeout(() => { if (epoch === timelineEpoch && currentLyric === 8) showOoze(epoch); }, FALL_HOLD_MS + slide);
+        }
+        const fullSongButton = document.getElementById('fullSongButton');
+        let oozeOriginalVolume = null;
+        function clearFallDoors() {
+            fifthScreen.querySelectorAll('.fall-door-leaf').forEach(el => el.remove());
+        }
+        function restoreOozeVolume() {
+            if (oozeOriginalVolume !== null) {
+                bgMusic.volume = oozeOriginalVolume;
+                oozeOriginalVolume = null;
+            }
+        }
+        function startOozeTyping(epoch, startDelay = 0) {
+            const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            oozeLyrics.classList.remove('finished');
+            fullSongButton.hidden = true;
+            const all = oozeTypingTargets.flat();
+            all.forEach(g => { g.classList.toggle('typed', reduced); g.style.opacity=''; g.style.filter=''; g.style.transform=''; });
+            oozeTypingTargets[0].forEach(g => g.classList.add('typed'));
+            const start = clockNow() + startDelay;
+            const step = 230, lineGap = 650;
+            const lineStarts = [0, 0, 0];
+            lineStarts[2] = lineStarts[1] + oozeTypingTargets[1].length * step + lineGap;
+            const suffixAt = oozeTypingTargets[2].length - Array.from('のだろう').length;
+            const suffixPause = 1500;
+            const spreadAt = lineStarts[2] + (oozeTypingTargets[2].length-2) * step + suffixPause + 850;
+            const sweep = 1750, dissolve = 1250, total = sweep + dissolve;
+            let positions = null;
+            function tick(now) {
+                if (epoch !== timelineEpoch || oozeLyrics.hidden || currentLyric !== 9) return;
+                const elapsed = now - start;
+                oozeTypingTargets.forEach((glyphs, lineIndex) => {
+                    const local = elapsed - lineStarts[lineIndex];
+                    glyphs.forEach((glyph, i) => glyph.classList.toggle('typed', lineIndex === 0 || reduced || local >= (lineIndex === 2 && i >= suffixAt ? (i-1)*step + suffixPause : i*step)));
+                });
+                if (elapsed >= spreadAt) {
+                    if (!positions) {
+                        const xs = all.map(g => {const r=g.getBoundingClientRect(); return r.left+r.width/2;});
+                        const min=Math.min(...xs), max=Math.max(...xs);
+                        positions=xs.map(x=>(x-min)/Math.max(1,max-min));
+                        oozeOriginalVolume=bgMusic.volume;
+                    }
+                    const t=elapsed-spreadAt;
+                    all.forEach((g,i)=>{
+                        const f=Math.max(0,Math.min(1,(t-positions[i]*sweep)/dissolve));
+                        g.style.opacity=String(1-f);
+                        if(!reduced) { g.style.filter=`blur(${f*13}px)`; g.style.transform=`scale(${1+f*.32})`; }
+                    });
+                    const fadeAt = 2300;
+                    bgMusic.volume=oozeOriginalVolume*(1-Math.max(0,Math.min(1,(t-fadeAt)/(total-fadeAt))));
+                    if(t>=total) {
+                        oozeLyrics.classList.add('finished');
+                        lastVideo.pause();
+                        bgMusic.pause();
+                        bgMusic.volume=0;
+                        pendingMusicSeek=196;
+                        applyMusicSeek();
+                        playMedia(bgMusic);
+                        function fadeIn(now) {
+                            if(epoch!==timelineEpoch || currentLyric!==9 || oozeLyrics.hidden) return;
+                            if(oozeOriginalVolume===null) return;
+                            const progress=pendingMusicSeek===null && !bgMusic.seeking ? Math.max(0,Math.min(1,(bgMusic.currentTime-196)/2)) : 0;
+                            bgMusic.volume=oozeOriginalVolume*progress;
+                            if(progress>=1) { restoreOozeVolume(); fullSongButton.hidden=false; }
+                            else timelineFrame(fadeIn);
+                        }
+                        timelineFrame(fadeIn);
+                        return;
+                    }
+                }
+                timelineFrame(tick);
+            }
+            timelineFrame(tick);
+        }
+        function showOoze(epoch, direct = false) {
+            if (epoch !== timelineEpoch) return;
+            const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            clearFallDoors();
+            oozeLyrics.hidden = false;
+            lastVideo.hidden = false;
+            lastVideo.currentTime = 0;
+            playMedia(lastVideo);
+            setLyricIndex(9);
+            if (!direct && !reduced && !fallLyrics.hidden) {
+                const leaves=['left','right'].map(side=>{
+                    const leaf=document.createElement('div');
+                    leaf.className='fall-door-leaf '+side;
+                    leaf.setAttribute('aria-hidden','true');
+                    const frame=fallLyrics.cloneNode(true);
+                    frame.removeAttribute('id'); frame.hidden=false;
+                    frame.classList.remove('door-opening');
+                    leaf.appendChild(frame); fifthScreen.appendChild(leaf);
+                    return leaf;
+                });
+                fallLyrics.hidden=true;
+                const start=clockNow();
+                function openDoors(now) {
+                    if(epoch!==timelineEpoch || currentLyric!==9) { leaves.forEach(el=>el.remove()); return; }
+                    const f=Math.min(1,Math.max(0,(now-start)/OOZE_DOOR_MS));
+                    const eased=f*f*(3-2*f);
+                    leaves.forEach((el,i)=>el.style.transform=`translateX(${(i===0?-1:1)*50*eased}%)`);
+                    if(f<1) timelineFrame(openDoors); else leaves.forEach(el=>el.remove());
+                }
+                timelineFrame(openDoors);
+                startOozeTyping(epoch, OOZE_DOOR_MS);
+            } else {
+                fallLyrics.hidden = true;
+                startOozeTyping(epoch, 0);
+            }
+        }
+        function resetWaterLyrics() {
+            lastVideo.pause();
+            clearFallDoors();
+            restoreOozeVolume();
+            fullSongButton.hidden=true;
+            oozeLyrics.classList.remove('finished');
+            fallLyrics.hidden=true;
+            fallLyrics.classList.remove('door-opening');
+            oozeLyrics.hidden=true;
+            oozeLyrics.classList.remove('spreading');
+            fifthScreen.classList.remove('falling-transition');
+            stopWaterCamera();
+            resetWaterInvert();
+            fifthScreen.classList.remove('sliding');
+            embraceLyrics.hidden = true;
+            waterLyrics.classList.remove('playing', 'water-tone-inverted');
+            waterLyrics.hidden = true;
+        }
+        function showWaterLyrics(epoch) {
+            if (epoch !== timelineEpoch) return;
+            waterLyrics.classList.remove('water-tone-inverted');
+            waterLyrics.hidden = false;
+            fitWaterComposition();
+            void waterLyrics.offsetWidth;
+            waterLyrics.classList.add('playing');
+            const waterStart = clockNow();
+            function waterToneTick(now) {
+                if (epoch !== timelineEpoch || waterLyrics.hidden || currentLyric !== 6) return;
+                const elapsed = now - waterStart;
+                const stage = waterEntranceTimes.reduce((count, time) => count + (elapsed >= time ? 1 : 0), 0);
+                waterLyrics.classList.toggle('water-tone-inverted', stage > 0 && stage % 2 === 0);
+                if (elapsed < waterEntranceTimes[waterEntranceTimes.length - 1]) timelineFrame(waterToneTick);
+            }
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) timelineFrame(waterToneTick);
+            startWaterCamera();
+            timelineTimeout(() => { if (epoch === timelineEpoch) showEmbrace(epoch); }, WATER_HOLD_MS);
+        }
+        function showEmbrace(epoch, direct = false) {
+            if (epoch !== timelineEpoch) return;
+            resetWaterInvert();
+            stopWaterCamera(true);
+            embraceLyrics.hidden = false;
+            clearBBHover();
+            fitEmbraceLines();
+            setLyricIndex(7);
+            const immediate = direct || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            startEmbraceTyping(epoch, immediate ? 0 : 850);
+            const rippleStart=clockNow();
+            function rippleTick(now) {
+                if(epoch!==timelineEpoch||embraceLyrics.hidden||currentLyric!==7) return;
+                const t=(now-rippleStart)/1000;
+                document.getElementById('bbWaveNoise').setAttribute('baseFrequency',`${.0072+.0010*Math.sin(t*.88)} ${.022+.0020*Math.cos(t*.74)}`);
+                if(embraceLyrics.classList.contains('bb-hover')) document.getElementById('bbHoverNoise').setAttribute('baseFrequency',`${.013+.003*Math.sin(t*2.1)} ${.035+.006*Math.cos(t*1.7)}`);
+                timelineFrame(rippleTick);
+            }
+            if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches) timelineFrame(rippleTick);
+            timelineTimeout(()=>{if(epoch===timelineEpoch&&currentLyric===7)showFall(epoch);},EMBRACE_HOLD_MS+(immediate?0:850));
+            if (immediate) { waterLyrics.hidden = true; return; }
+            fifthScreen.classList.add('sliding');
+            timelineTimeout(() => {
+                if (epoch !== timelineEpoch) return;
+                waterLyrics.hidden = true;
+                stopWaterCamera();
+                fifthScreen.classList.remove('sliding');
+            }, 850);
+        }
+        function openFifth(directEmbrace = false) {
+            const epoch = ++timelineEpoch;
+            fifthScreen.style.backgroundColor = '';
+            document.getElementById('colorCutLyrics').hidden = true;
+            colorCutStage.hidden = true;
+            currentColorCut = -1;
+            resetWaterLyrics();
+            fifthScreen.scrollTop = 0;
+            autoScrolling = false;
+            collageComplete = true;
+            fifthScreen.inert = false;
+            fifthScreen.removeAttribute('aria-hidden');
+            fifthScreen.classList.add('active');
+            thirdScreen.inert = true;
+            fourthScreen.inert = true;
+            doorVideo.pause();
+            setLyricIndex(6);
+            if (directEmbrace === 3) { showOoze(epoch, true); return; }
+            if (directEmbrace === 2) { showFall(epoch, true); return; }
+            if (directEmbrace) { showEmbrace(epoch, true); return; }
+            
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                timelineTimeout(() => {
+                    if (epoch !== timelineEpoch) return;
+                    const cuts = [
+                        ['#000000', '#ffffff', '東京へ行かせてくれて、ありがとう。', 0],
+                        ['#ffffff', '#000000', '私なんか、バカみたい。', 1],
+                        ['#000000', '#ffffff', '抱きしめてあげるだけで、あなたの気持ちは伝わるから。', 2],
+                        ['#000000', '#ffffff', '"絶対に絶対に離さない..."', 3]
+                    ];
+                    const cutLyrics = document.getElementById('colorCutLyrics');
+                    colorCutStage.hidden = false;
+                    let previousCut = -1;
+                    const start = clockNow();
+                    function colorTick(now) {
+                        if (epoch !== timelineEpoch) return;
+                        const elapsed = now - start;
+                        if (elapsed >= 1400) {
+                            fifthScreen.style.backgroundColor = '#ffffff';
+                            cutLyrics.hidden = true;
+                            colorCutStage.hidden = true;
+                            currentColorCut = -1;
+                            showWaterLyrics(epoch);
+                            return;
+                        }
+                        const index = Math.min(3, Math.floor(elapsed / 350));
+                        if (index !== previousCut) {
+                            const [background, foreground, jp, imageIndex] = cuts[index];
+                            fifthScreen.style.backgroundColor = background;
+                            cutLyrics.style.color = foreground; cutLyrics.classList.toggle('cut-highlight', index === 1); cutLyrics.querySelector('.color-cut-jp').style.textShadow = index===1 ? 'none' : '0 1px 12px #0008';
+                            cutLyrics.querySelector('.color-cut-jp').textContent = jp;
+                            cutLyrics.querySelector('.color-cut-kr').textContent = '';
+                            cutLyrics.hidden = false;
+                            previousCut = index;
+                            colorCutStage.hidden = false;
+                            safeDrawColorCut(imageIndex);
+                        }
+                        timelineFrame(colorTick);
+                    }
+                    colorTick(start);
+                }, 1200);
+            } else {
+                timelineTimeout(() => showWaterLyrics(epoch), 1200);
+            }
+        }
+        function navigateLyric(delta) {
+            const target = currentLyric + delta;
+            if (target < 0 || target >= navOffsets.length) return;
+            if (playbackPaused) togglePlayback();
+            seekLyricMusic(target);
+            if (target < 2) revealCollage(navOffsets[target]);
+            else if (target === 6) openFifth();
+            else if (target === 7) openFifth(true);
+            else if (target === 8) openFifth(2);
+            else if (target === 9) openFifth(3);
+            else openFourth(fourthStarts[target - 2]);
+        }
+        const pauseButton = document.getElementById('pauseLyric');
+        function togglePlayback() {
+            if (lyricNav.hidden) return;
+            if (!playbackPaused) {
+                pausedAt = performance.now();
+                playbackPaused = true;
+                bgMusic.pause();
+                doorVideo.pause();
+                busVideo.pause();
+                lastVideo.pause();
+                document.getAnimations().forEach(animation => {
+                    if (animation.playState === 'running') { animation.pause(); frozenAnimations.add(animation); }
+                });
+                document.body.classList.add('playback-paused');
+            } else {
+                pausedTotal += performance.now() - pausedAt;
+                playbackPaused = false;
+                document.body.classList.remove('playback-paused');
+                frozenAnimations.forEach(animation => { if (animation.playState === 'paused') animation.play(); });
+                frozenAnimations.clear();
+                playMedia(bgMusic);
+                if (currentLyric >= 2 && currentLyric <= 5) playMedia(doorVideo);
+                if (currentLyric === 5) playMedia(busVideo);
+                if (currentLyric === 9 && !oozeLyrics.hidden && !oozeLyrics.classList.contains('finished') && !lastVideo.hidden && !lastVideo.ended) playMedia(lastVideo);
+            }
+            pauseButton.textContent = playbackPaused ? '▶' : 'Ⅱ';
+            pauseButton.setAttribute('aria-label', playbackPaused ? '계속 재생' : '일시정지');
+            pauseButton.title = playbackPaused ? '계속 재생 (Space)' : '일시정지 (Space)';
+        }
+        pauseButton.addEventListener('click', togglePlayback);
+        document.addEventListener('keydown', event => {
+            if (lyricNav.hidden || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+            if (event.target.matches('input, textarea, select, [contenteditable="true"]')) return;
+            if (!['ArrowLeft', 'ArrowRight', 'Space'].includes(event.code)) return;
+            event.preventDefault();
+            if (event.repeat) return;
+            if (event.code === 'Space') togglePlayback();
+            else navigateLyric(event.code === 'ArrowRight' ? 1 : -1);
+        });
+        prevLyric.addEventListener('click' , () => navigateLyric(-1));
+        nextLyric.addEventListener('click', () => navigateLyric(1));
+        thirdScreen.addEventListener('scroll', checkCollageEnd, { passive: true });
+        window.addEventListener('resize', checkCollageEnd);
+
+         
+        let skipPending = false;
+        function skipToEnding() {
+            if (videoEnded || skipPending) return;
+            skipPending = true;
+            function jump() {
+                if (videoEnded) return;
+                const endTime = mainVideo.duration;
+                if (!Number.isFinite(endTime) || endTime <= 0) {
+                    skipPending = false;
+                    return;
+                }
+                const seekMusic = () => {
+                    const duration = bgMusic.duration;
+                    bgMusic.currentTime = Number.isFinite(duration) && duration > 0
+                        ? endTime % duration : endTime;
+                };
+                if (bgMusic.readyState >= 1) seekMusic();
+                else bgMusic.addEventListener('loadedmetadata', seekMusic, { once: true });
+                playMedia(bgMusic);
+                showEnding();
+            }
+            if (mainVideo.readyState >= 1) jump();
+            else {
+                mainVideo.addEventListener('loadedmetadata', jump, { once: true });
+                mainVideo.addEventListener('error', () => { skipPending = false; }, { once: true });
+            }
+        }
+
+         
+        function showEnding() {
+            if (videoEnded) return;
+            videoEnded = true;
+            document.getElementById('introSkip').hidden = true;
+            mainVideo.pause();
+
+             
+            videoInstruction.classList.remove('show');
+            videoComment.classList.remove('show');
+
+             
+            secondScreen.classList.add('hidden');
+
+             
+            timelineTimeout(function() {
+
+                 
+                endingIntro.classList.add('show');
+
+                timelineTimeout(function() {
+
+                    endingIntro.classList.remove('show');
+                    thirdScreen.classList.add('ending-dark');
+
+                     
+                    endingTitle.classList.add('show');
+
+                    timelineTimeout(function() {
+
+                        endingTitle.classList.remove('show');
+                        thirdScreen.classList.remove('ending-dark');
+
+                         
+                        endingArtist.classList.add('show');
+
+                        timelineTimeout(function() {
+
+                            endingArtist.classList.remove('show');
+                             
+                            revealCollage();
+
+                        }, 1000);
+
+                    }, 1000);
+
+                }, 1000);
+
+            }, 1200);
+
+             
+
+        }
+        mainVideo.addEventListener('ended', showEnding);
+
+         
+        const runLine = document.querySelector('.run-nowrap');
+        const runParent = runLine.parentElement;
+        function fitRunLine() {
+            const available = runParent.clientWidth;
+            if (!available) return;
+            runLine.style.fontSize = '';
+            const natural = runLine.getBoundingClientRect().width;
+            if (natural > available - 4) {
+                const base = parseFloat(getComputedStyle(runLine).fontSize);
+                runLine.style.fontSize = (base * (available - 4) / natural) + 'px';
+            }
+        }
+        window.addEventListener('resize', fitRunLine);
+        if (document.fonts) document.fonts.ready.then(fitRunLine);
+        if (typeof ResizeObserver !== 'undefined') {
+            const runObserver = new ResizeObserver(fitRunLine);
+            runObserver.observe(runParent);
+        }
+        fitRunLine();
+        const meetLineFit = lyricExtension.querySelector('.panel-three .jp-line');
+        function fitMeetLine() {
+            if (!meetLineFit.clientWidth) return;
+            const lead = meetLineFit.querySelector('.meet-lead');
+            const dots = lead.querySelector('.meet-dots');
+            const saved = dots.textContent;
+            dots.textContent = '.............';
+            const rows = [lead, ...meetLineFit.querySelectorAll('.meet-row')];
+            rows.forEach(row => {
+                row.style.transform = '';
+                const w = row.getBoundingClientRect().width;
+                if (w > meetLineFit.clientWidth) row.style.transform = `scale(${meetLineFit.clientWidth/w})`;
+            });
+            dots.textContent = saved;
+            const panel = lyricExtension.querySelector('.panel-four');
+            if (panel.clientWidth) panel.querySelectorAll('.twilight-row').forEach(row => {
+                row.style.transform = 'translate(-50%,-50%)';
+                const w = row.getBoundingClientRect().width;
+                if (w > panel.clientWidth*.98) row.style.transform += ` scale(${panel.clientWidth*.98/w})`;
+            });
+        }
+        window.addEventListener('resize', fitMeetLine);
+        if (document.fonts) document.fonts.ready.then(fitMeetLine);
+        if (window.ResizeObserver) new ResizeObserver(fitMeetLine).observe(meetLineFit.parentElement);
+        fitMeetLine();
+
+        
+        const inkLayer = document.createElement('div');
+        inkLayer.className = 'collage-ink-layer';
+        inkLayer.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(inkLayer);
+        let lastInk = 0;
+        function emitInk(event) {
+            if (event.pointerType === 'touch' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            const now = performance.now();
+            if (now - lastInk < 120) return;
+            lastInk = now;
+            for (let i = 0; i < 1; i++) {
+                const ink = document.createElement('span');
+                ink.className = 'collage-ink';
+                ink.textContent = ['·', '×', '▪', '。'][Math.floor(Math.random() * 4)];
+                const vars = {'--x': event.clientX + 'px', '--y': event.clientY + 'px', '--dx': (Math.random() * 210 - 105) + 'px', '--dy': (Math.random() * 180 - 90) + 'px', '--turn': (Math.random() * 360 - 180) + 'deg', '--ink-size': (48 + Math.random() * 36) + 'px'};
+                Object.entries(vars).forEach(([key, value]) => ink.style.setProperty(key, value));
+                inkLayer.appendChild(ink);
+                ink.addEventListener('animationend', () => ink.remove(), {once: true});
+                setTimeout(() => ink.remove(), 1400);
+            }
+        }
+        collage.addEventListener('pointermove', event => {
+            if (!thirdScreen.classList.contains('collage-ready') || thirdScreen.classList.contains('collage-complete')) return;
+            emitInk(event);
+        });
+        lyricExtension.querySelector('.panel-three').addEventListener('pointermove', event => {
+            if (currentLyric === 4 && fourthScreen.classList.contains('active')) emitInk(event);
+        });
+        collage.querySelectorAll('.art:not(.collage-bg)').forEach(art => {
+            art.addEventListener('pointerenter', event => {
+                if (event.pointerType === 'touch' || art.classList.contains('art-pop') || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+                art.classList.add('art-pop');
+            });
+            art.addEventListener('animationend', () => art.classList.remove('art-pop'));
+        });
+        
+        document.querySelectorAll('.door-overlay-line.jp-top, .door-overlay-line.jp-bottom').forEach(line => {
+            const target = line.querySelector('em') || line;
+            const phrase = target.textContent;
+            const glyphs = Array.from(phrase, char => {
+                const hit = document.createElement('span');
+                hit.className = 'door-glyph-hit';
+                const glyph = document.createElement('span');
+                glyph.className = 'door-spin-glyph';
+                glyph.textContent = char;
+                hit.appendChild(glyph);
+                return hit;
+            });
+            target.replaceChildren(...glyphs);
+            line.setAttribute('aria-label', phrase);
+            glyphs.forEach(hit => {
+                hit.addEventListener('pointerenter', event => {
+                    if (event.pointerType === 'touch' || hit.classList.contains('door-spinning') || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+                    hit.classList.add('door-spinning');
+                });
+                hit.firstElementChild.addEventListener('animationend', () => { hit.classList.remove('door-spinning'); });
+            });
+        });
+
+
+        
+        const cameraHover = document.getElementById('waterCameraHover');
+        const hoverCtx = cameraHover.getContext('2d');
+        function resetWaterInvert() {
+            hoverCtx.clearRect(0,0,cameraHover.width,cameraHover.height);
+            cameraHover.hidden = true;
+        }
+        waterLyrics.addEventListener('pointermove', event => {
+            if (event.pointerType === 'touch' || waterLyrics.hidden || currentLyric !== 6 || waterCamera.hidden) return;
+            const rect = waterLyrics.getBoundingClientRect();
+            const x = Math.floor((event.clientX-rect.left)*cameraHover.width/rect.width);
+            const y = Math.floor((event.clientY-rect.top)*cameraHover.height/rect.height);
+            cameraHover.hidden = false;
+            hoverCtx.fillStyle = 'rgba(22,22,22,0.88)';
+            for(let dy=-3;dy<=3;dy++) for(let dx=-3;dx<=3;dx++) {
+                if(dx*dx+dy*dy<=8) hoverCtx.fillRect(x+dx,y+dy,1,1);
+            }
+        });
+        waterLyrics.addEventListener('pointerleave', () => {});
+        const waterCamera = document.getElementById('waterCamera');
+        const camCtx = waterCamera.getContext('2d');
+        const camVideo = document.createElement('video');
+        camVideo.muted = true; camVideo.playsInline = true;
+        const camSample = document.createElement('canvas');
+        const W = 64, H = 40;
+        camSample.width = W; camSample.height = H;
+        const sampleCtx = camSample.getContext('2d', {willReadFrequently:true});
+        let camStream = null, camFrame = 0, camActive = false, camClosed = false;
+        function startWaterCamera() {
+            camActive = true;
+            if (camStream) activateCamera();
+        }
+        function stopWaterCamera(keepFrame = false) {
+            camActive = false;
+            cancelAnimationFrame(camFrame); camFrame = 0;
+            if (camStream) camStream.getVideoTracks().forEach(t => t.enabled = false);
+            camVideo.pause();
+            if (!keepFrame) { waterCamera.hidden = true; camCtx.clearRect(0,0,W,H); }
+        }
+        async function activateCamera() {
+            if (!camActive || !camStream || camClosed) return;
+            camStream.getVideoTracks().forEach(t => t.enabled = true);
+            try { await camVideo.play(); } catch(e) { return; }
+            if (!camActive || camClosed) return;
+            waterCamera.hidden = false;
+            cancelAnimationFrame(camFrame);
+            let last = -Infinity;
+            const bayer = [0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+            function bitmap(now) {
+                if (!camActive || camClosed) return;
+                if (!playbackPaused && now-last > 65 && camVideo.readyState >= 2) {
+                    last = now;
+                    const ratio = waterCamera.clientWidth / Math.max(1,waterCamera.clientHeight);
+                    const vw = camVideo.videoWidth, vh = camVideo.videoHeight;
+                    const sw = Math.min(vw,vh*ratio), sh = Math.min(vh,vw/ratio);
+                    sampleCtx.save(); sampleCtx.translate(W,0); sampleCtx.scale(-1,1);
+                    sampleCtx.drawImage(camVideo,(vw-sw)/2,(vh-sh)/2,sw,sh,0,0,W,H);
+                    sampleCtx.restore();
+                    const src = sampleCtx.getImageData(0,0,W,H).data;
+                    const out = camCtx.createImageData(W,H);
+                    for(let y=0;y<H;y++) for(let x=0;x<W;x++) {
+                        const shift = Math.round(2*Math.sin(y*.26+now/650) + (Math.floor(y/6)%3===0 ? 1*Math.sin(now/350+y) : 0));
+                        const sx = Math.max(0,Math.min(W-1,x+shift));
+                        const k = (y*W+sx)*4;
+                        const lum = .299*src[k]+.587*src[k+1]+.114*src[k+2];
+                        const dither = (bayer[(y%4)*4+x%4]-7.5)*3;
+                        const enhanced = (lum - 128) * 1.22 + 128;
+                        const v = Math.max(0,Math.min(255,Math.round((enhanced+dither)/51)*51));
+                        const j=(y*W+x)*4;
+                        out.data[j]=v; out.data[j+1]=v; out.data[j+2]=v; out.data[j+3]=255;
+                    }
+                    camCtx.putImageData(out,0,0);
+                }
+                camFrame=requestAnimationFrame(bitmap);
+            }
+            camFrame=requestAnimationFrame(bitmap);
+        }
+        async function requestCameraOnEntry() {
+            if (!navigator.mediaDevices?.getUserMedia) return;
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:480}},audio:false});
+                if (camClosed) { stream.getTracks().forEach(t=>t.stop()); return; }
+                camStream = stream; camVideo.srcObject = stream;
+                stream.getVideoTracks().forEach(t=>t.enabled=camActive);
+                if (camActive) activateCamera();
+            } catch(e) {   }
+        }
+        requestCameraOnEntry();
+        window.addEventListener('pagehide', () => {
+            camClosed=true; stopWaterCamera();
+            if(camStream) camStream.getTracks().forEach(t=>t.stop());
+            camStream=null; camVideo.srcObject=null;
+        });
+    </script>
+
+</body>
+</html>
